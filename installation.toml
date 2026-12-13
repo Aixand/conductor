@@ -1,0 +1,30 @@
+schema = 2
+profile = "workspace"
+
+[workspace]
+name = "conductor"
+version = "0.1.0-alpha.3"
+default-product = "conductor"
+targets = ["linux-x86_64-gnu"]
+
+[workspace.baselines.linux-x86_64-gnu]
+libc = "2.35"
+
+[components.runtime]
+adapter = "payload"
+build = [["{python}", "-B", "{root}/scripts/runtime/package-product.py", "--target", "{target}", "--output", "{output}"]]
+
+[products.conductor]
+adapter = "native"
+version = "0.1.0-alpha.3"
+components = ["runtime"]
+dependencies = []
+stateful = true
+verification = [
+    ["{command:conductor}", "--version"],
+    ["{command:conductor}", "automation", "--help"],
+    ["{command:conductor}", "work", "--help"],
+]
+
+[products.conductor.commands.conductor]
+program = "bin/conductor"

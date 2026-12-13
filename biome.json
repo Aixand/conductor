@@ -1,0 +1,23 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!!**/dist",
+      "!!**/*.tsbuildinfo",
+      "!!workflow/ir",
+      "!!workflow/runner"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space"
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/orchestration/automation-host/src/webhook-server.ts"
+      ],
+      "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } }
+    }
+  ]
+}

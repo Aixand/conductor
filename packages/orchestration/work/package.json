@@ -1,0 +1,28 @@
+{
+  "name": "@conductor/work",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./local": "./dist/local.js"
+  },
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@conductor/automation": "workspace:*",
+    "@conductor/conversation": "workspace:*",
+    "@conductor/delegation": "workspace:*",
+    "@conductor/manager-suite": "workspace:*",
+    "@conductor/operations": "workspace:*",
+    "@conductor/runner": "workspace:*",
+    "@conductor/supervision": "workspace:*",
+    "@conductor/workflow-definitions": "workspace:*",
+    "@conductor/workflows": "workspace:*",
+    "drizzle-orm": "0.45.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "better-sqlite3": "13.2.0"
+  }
+}

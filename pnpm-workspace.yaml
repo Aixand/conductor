@@ -1,0 +1,9 @@
+packages:
+  - packages/core/*
+  - packages/integrations/*
+  - packages/orchestration/*
+  - packages/workflow/*
+  - packages/mcps
+
+allowBuilds:
+  better-sqlite3: true

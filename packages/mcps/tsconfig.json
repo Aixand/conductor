@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "tsBuildInfoFile": "./dist/.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../core/operations" },
+    { "path": "../orchestration/automation" },
+    { "path": "../orchestration/automation-host" },
+    { "path": "../orchestration/operation-management" },
+    { "path": "../orchestration/conversation" },
+    { "path": "../orchestration/delegation" },
+    { "path": "../orchestration/supervision" },
+    { "path": "../orchestration/work" },
+    { "path": "../integrations/manager-suite" },
+    { "path": "../orchestration/workflows" },
+    { "path": "../workflow/definitions" },
+    { "path": "../workflow/authoring" }
+  ]
+}

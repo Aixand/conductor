@@ -1,0 +1,22 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "experimentalDecorators": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts"],
+  "references": [
+    { "path": "../automation" },
+    { "path": "../conversation" },
+    { "path": "../delegation" },
+    { "path": "../../core/operations" },
+    { "path": "../operation-management" },
+    { "path": "../supervision" },
+    { "path": "../work" },
+    { "path": "../../integrations/runner" },
+    { "path": "../../workflow/definitions" },
+    { "path": "../workflows" }
+  ]
+}

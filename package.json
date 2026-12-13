@@ -1,0 +1,32 @@
+{
+  "name": "conductor",
+  "version": "0.1.0-alpha.3",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.24.0",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "check": "biome check .",
+    "test": "pnpm build && vitest run",
+    "conversation": "node packages/orchestration/conversation/dist/cli.js",
+    "delegation": "node packages/orchestration/delegation/dist/cli.js",
+    "supervision": "node packages/orchestration/supervision/dist/cli.js",
+    "work": "node packages/orchestration/work/dist/cli.js",
+    "automation": "node packages/orchestration/automation-host/dist/cli.js",
+    "operations": "node packages/orchestration/operation-management/dist/cli.js",
+    "conversation:mcp": "node packages/mcps/dist/index.js",
+    "workflow:mcp": "node packages/mcps/dist/workflows.js",
+    "orchestration:mcp": "node packages/mcps/dist/orchestration.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "24.19.4",
+    "fast-check": "4.11.0",
+    "typescript": "6.0.2",
+    "vitest": "4.1.12"
+  }
+}

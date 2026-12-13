@@ -1,0 +1,22 @@
+{
+  "name": "@conductor/mcps",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@conductor/automation": "workspace:*",
+    "@conductor/automation-host": "workspace:*",
+    "@conductor/conversation": "workspace:*",
+    "@conductor/delegation": "workspace:*",
+    "@conductor/manager-suite": "workspace:*",
+    "@conductor/operations": "workspace:*",
+    "@conductor/operation-management": "workspace:*",
+    "@conductor/supervision": "workspace:*",
+    "@conductor/work": "workspace:*",
+    "@conductor/workflow-authoring": "workspace:*",
+    "@conductor/workflows": "workspace:*",
+    "@conductor/workflow-definitions": "workspace:*",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  }
+}

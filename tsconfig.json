@@ -1,0 +1,21 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core/operations" },
+    { "path": "./packages/integrations/manager-suite" },
+    { "path": "./packages/integrations/connect" },
+    { "path": "./packages/integrations/runner" },
+    { "path": "./packages/orchestration/conversation" },
+    { "path": "./packages/orchestration/delegation" },
+    { "path": "./packages/orchestration/workflows" },
+    { "path": "./packages/orchestration/work" },
+    { "path": "./packages/orchestration/automation" },
+    { "path": "./packages/orchestration/automation-host" },
+    { "path": "./packages/orchestration/supervision" },
+    { "path": "./packages/orchestration/operation-management" },
+    { "path": "./packages/workflow/authoring" },
+    { "path": "./packages/workflow/definitions" },
+    { "path": "./packages/workflow/composition" },
+    { "path": "./packages/mcps" }
+  ]
+}

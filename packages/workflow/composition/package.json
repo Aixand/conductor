@@ -1,0 +1,16 @@
+{
+  "name": "@conductor/workflow-composition",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./fragments": "./dist/fragments.js"
+  },
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@conductor/workflow-authoring": "workspace:*",
+    "@conductor/workflow-definitions": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
