@@ -1,0 +1,54 @@
+name: Qualify native Conductor runtime
+
+on:
+  push:
+    branches: [qualification/native-runtime]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: macos-arm64
+          - os: windows-2022
+            target: windows-x86_64-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.10'
+      - run: npm install --global pnpm@11.24.0
+        shell: bash
+      - name: Build the standalone runtime
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          python -B scripts/runtime/package-suite.py --output "$RUNNER_TEMP/conductor/runtime"
+          cp scripts/runtime/launch.mjs "$RUNNER_TEMP/conductor/launch.mjs"
+      - name: Exercise commands outside the source checkout
+        env:
+          EXPECTED_TARGET: ${{ matrix.target }}
+        shell: bash
+        run: node scripts/runtime/verify-launch.mjs "$RUNNER_TEMP/conductor" "$EXPECTED_TARGET"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: conductor-runtime-${{ matrix.target }}
+          path: ${{ runner.temp }}/conductor
+          if-no-files-found: error
+      - name: Run runtime tests
+        run: pnpm exec vitest run
+        shell: bash
