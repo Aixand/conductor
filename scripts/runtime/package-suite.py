@@ -15,6 +15,9 @@ def package(output, *, offline=False):
     output = output.absolute()
     if output.exists() or output.is_symlink():
         raise ValueError("Choose a fresh Conductor runtime directory")
+    pnpm = shutil.which("pnpm")
+    if pnpm is None:
+        raise FileNotFoundError("Install pnpm before packaging Conductor")
     output.parent.mkdir(parents=True, exist_ok=True)
     package_patterns = (
         "packages/core/*/package.json",
@@ -45,7 +48,7 @@ def package(output, *, offline=False):
         (stage / work_manager_bridge).parent.mkdir()
         shutil.copy2(ROOT / work_manager_bridge, stage / work_manager_bridge)
 
-        command = ["pnpm", "install", "--prod", "--frozen-lockfile", "--config.node-linker=hoisted"]
+        command = [pnpm, "install", "--prod", "--frozen-lockfile", "--config.node-linker=hoisted"]
         if offline:
             command.append("--offline")
         subprocess.run(command, cwd=stage, check=True)
