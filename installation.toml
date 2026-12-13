@@ -5,10 +5,13 @@ profile = "workspace"
 name = "conductor"
 version = "0.1.0-alpha.3"
 default-product = "conductor"
-targets = ["linux-x86_64-gnu"]
+targets = ["linux-x86_64-gnu", "macos-arm64"]
 
 [workspace.baselines.linux-x86_64-gnu]
 libc = "2.35"
+
+[workspace.baselines.macos-arm64]
+os-version = "26.0"
 
 [components.runtime]
 adapter = "payload"
