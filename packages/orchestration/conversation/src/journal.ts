@@ -1,15 +1,10 @@
+import { resolve } from "node:path";
 import {
-  closeSync,
-  constants,
-  fstatSync,
-  mkdirSync,
-  openSync,
-  realpathSync,
-  statSync,
-} from "node:fs";
-import { join } from "node:path";
-import { installOperationFeed, readOperationFeed } from "@conductor/operations";
-import Database from "better-sqlite3";
+  installOperationFeed,
+  openPrivateDatabase,
+  readOperationFeed,
+} from "@conductor/operations";
+import type Database from "better-sqlite3";
 import {
   and,
   asc,
@@ -132,47 +127,15 @@ type Outcome = Pick<JournalEntry, "status"> &
     >
   >;
 
-function privateDatabase(directory: string) {
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const home = realpathSync(directory);
-  const info = statSync(home);
-  const uid = process.getuid?.();
-  if (
-    uid === undefined ||
-    !info.isDirectory() ||
-    info.uid !== uid ||
-    info.mode & 0o077
-  ) {
-    throw new Error(
-      "The Conductor state directory must be private to the current user.",
-    );
-  }
-  const path = join(home, "conversations.sqlite3");
-  const file = openSync(
-    path,
-    constants.O_CREAT |
-      constants.O_RDWR |
-      constants.O_NOFOLLOW |
-      constants.O_NONBLOCK,
-    0o600,
-  );
-  try {
-    const info = fstatSync(file);
-    if (!info.isFile() || info.uid !== uid || info.mode & 0o077) {
-      throw new Error("The Conductor database must be a private regular file.");
-    }
-  } finally {
-    closeSync(file);
-  }
-  return new Database(path);
-}
-
 export class ConversationJournal {
   private readonly sqlite: Database.Database;
   private readonly db;
 
   constructor(directory: string) {
-    this.sqlite = privateDatabase(directory);
+    this.sqlite = openPrivateDatabase(
+      resolve(directory),
+      "conversations.sqlite3",
+    );
     try {
       this.sqlite.pragma("busy_timeout = 5000");
       this.sqlite.pragma("journal_mode = WAL");

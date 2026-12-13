@@ -90,7 +90,10 @@ export function openPrivateDatabase(
     throw new Error("Use a regular operation database file.");
   const file = openSync(
     path,
-    constants.O_CREAT | constants.O_RDWR | (constants.O_NOFOLLOW ?? 0),
+    constants.O_CREAT |
+      constants.O_RDWR |
+      (constants.O_NOFOLLOW ?? 0) |
+      (constants.O_NONBLOCK ?? 0),
     0o600,
   );
   try {
