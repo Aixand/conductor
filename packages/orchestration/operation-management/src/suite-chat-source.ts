@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { ConversationJournal } from "@conductor/conversation/journal";
-import { ManagerHost } from "@conductor/manager-suite";
+import {
+  ManagerHost,
+  type SuiteRelayDescriptor,
+} from "@conductor/manager-suite";
 import {
   canonicalDigest,
   type OperationLink,
@@ -88,7 +91,7 @@ export function openSuiteChatSource(config: {
   conversation?: string;
   journal?: { scope: string; directory: string };
   controls: boolean;
-  descriptor: number;
+  descriptor: SuiteRelayDescriptor;
 }) {
   const owner = ManagerHost.embedded(config.owner, config.descriptor);
   const journalRoute = `suite-embedded:${config.owner}`;

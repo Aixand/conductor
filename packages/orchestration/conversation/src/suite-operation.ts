@@ -1,5 +1,9 @@
-import { Socket } from "node:net";
-import { ManagerHostError } from "@conductor/manager-suite";
+import {
+  ManagerHostError,
+  openSuiteRelay,
+  type SuiteRelayDescriptor,
+  suiteRelayDescriptor,
+} from "@conductor/manager-suite";
 import { z } from "zod";
 import { id } from "./contracts.js";
 import { ConversationError } from "./index.js";
@@ -25,15 +29,19 @@ const reply = z.union([
   z.strictObject({ error: failure.extend({ uncertain: z.boolean() }) }),
 ]);
 const environment = z.strictObject({
-  descriptor: z.coerce.number().int().min(3),
+  descriptor: suiteRelayDescriptor,
   scope: z.uuid(),
   route: digest,
   stateDirectory: z.string().min(1),
 });
 
-function receiveReceipt(fd: number, method: string, operationId: string) {
+function receiveReceipt(
+  descriptor: SuiteRelayDescriptor,
+  method: string,
+  operationId: string,
+) {
   return new Promise<z.infer<typeof receipt>>((resolve, reject) => {
-    const socket = new Socket({ fd, readable: true, writable: true });
+    const socket = openSuiteRelay(descriptor);
     const unavailable = () => {
       socket.destroy();
       reject(

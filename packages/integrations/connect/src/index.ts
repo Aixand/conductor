@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
-import { Socket } from "node:net";
 import {
   type ConversationControl,
   type ConversationOwner,
   type JsonValue,
   ManagerHostError,
   type OwnerReceipt,
+  openSuiteRelay,
   type Provider,
+  type SuiteRelayDescriptor,
 } from "@conductor/manager-suite";
 import { z } from "zod";
 
@@ -65,9 +66,9 @@ type Rpc = (
   mutation?: boolean,
 ) => Promise<JsonValue>;
 
-// The inherited descriptor belongs to Suite's scoped Connect relay. Only
+// The descriptor belongs to Suite's scoped Connect relay. Only
 // Connect sees the pairing credentials, peer address, and HTTP transport.
-export function connectRelay(fd: number): Rpc {
+export function connectRelay(descriptor: SuiteRelayDescriptor): Rpc {
   let used = false;
   return (session, method, args, mutation = false) => {
     if (used)
@@ -77,7 +78,7 @@ export function connectRelay(fd: number): Rpc {
       );
     used = true;
     return new Promise((resolve, reject) => {
-      const socket = new Socket({ fd, readable: true, writable: true });
+      const socket = openSuiteRelay(descriptor);
       let size = 0;
       const chunks: Buffer[] = [];
       const interrupted = () => {

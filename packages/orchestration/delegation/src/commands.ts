@@ -1,5 +1,5 @@
 import { ConversationError } from "@conductor/conversation/scope";
-import { ManagerHost } from "@conductor/manager-suite";
+import { ManagerHost, suiteRelayDescriptor } from "@conductor/manager-suite";
 import { z } from "zod";
 import {
   assignmentInput,
@@ -77,7 +77,7 @@ const suiteCommand = z.discriminatedUnion("name", [
 ]);
 
 const suiteContext = z.strictObject({
-  descriptor: z.coerce.number().int().min(3),
+  descriptor: suiteRelayDescriptor,
   chatScope: z.uuid(),
   owner: z.string().regex(/^[0-9a-f]{64}$/),
   stateDirectory: z.string().min(1),

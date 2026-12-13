@@ -1,3 +1,4 @@
+import { suiteRelayDescriptor } from "@conductor/manager-suite";
 import { OperationViewError } from "@conductor/operations";
 import { z } from "zod";
 import { OperationManagement } from "./index.js";
@@ -45,11 +46,9 @@ async function executeSuiteChat(input: unknown) {
       "unsupported",
       "Cancellation is disabled for Suite Chat activity.",
     );
-  const descriptor = z.coerce
-    .number()
-    .int()
-    .min(3)
-    .parse(process.env.CONDUCTOR_SUITE_ACTIVITY_FD);
+  const descriptor = suiteRelayDescriptor.parse(
+    process.env.CONDUCTOR_SUITE_ACTIVITY_FD,
+  );
   const host = openSuiteChatSource({ ...config, descriptor });
   try {
     const service = new OperationManagement({

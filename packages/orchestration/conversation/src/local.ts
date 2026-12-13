@@ -1,6 +1,6 @@
 import { delimiter } from "node:path";
 import { ConnectConversationOwner, connectRelay } from "@conductor/connect";
-import { ManagerHost } from "@conductor/manager-suite";
+import { ManagerHost, suiteRelayDescriptor } from "@conductor/manager-suite";
 import { ConversationError, ConversationService } from "./index.js";
 
 function setting(name: string) {
@@ -14,7 +14,7 @@ export async function openLocalConversationService() {
   const owner = relay
     ? new ConnectConversationOwner(
         JSON.parse(setting("CONDUCTOR_CONNECT_ROUTE")),
-        connectRelay(Number(relay)),
+        connectRelay(suiteRelayDescriptor.parse(relay)),
       )
     : await ManagerHost.connect(setting("CONDUCTOR_MANAGER_DESCRIPTOR"));
   return ConversationService.open({

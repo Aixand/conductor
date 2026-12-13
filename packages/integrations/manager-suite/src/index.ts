@@ -1,10 +1,17 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { open, realpath, stat } from "node:fs/promises";
-import { createConnection, Socket } from "node:net";
+import { createConnection } from "node:net";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { z } from "zod";
+import { openSuiteRelay, type SuiteRelayDescriptor } from "./suite-relay.js";
+
+export {
+  openSuiteRelay,
+  type SuiteRelayDescriptor,
+  suiteRelayDescriptor,
+} from "./suite-relay.js";
 
 const protocol = "orchestration-mcp/host-1";
 const maxFrame = 1024 * 1024;
@@ -264,10 +271,11 @@ export class ManagerHost implements ConversationOwner, DelegationOwner {
       .map(({ name }) => name);
   }
 
-  static embedded(owner: string, fd: number) {
-    const relay = new Socket({ fd, readable: true, writable: true });
+  static embedded(owner: string, descriptor: SuiteRelayDescriptor) {
+    const relay = openSuiteRelay(descriptor);
     const reader = createInterface({ input: relay });
     const replies = reader[Symbol.asyncIterator]();
+    relay.on("error", () => reader.close());
     let previous: Promise<void> = Promise.resolve();
     const send: OwnerCall = async (name, args, mutation = false) => {
       try {
@@ -309,8 +317,8 @@ export class ManagerHost implements ConversationOwner, DelegationOwner {
     };
   }
 
-  static embeddedDelegation(owner: string, fd: number) {
-    return ManagerHost.embedded(owner, fd);
+  static embeddedDelegation(owner: string, descriptor: SuiteRelayDescriptor) {
+    return ManagerHost.embedded(owner, descriptor);
   }
 
   listTargets(provider: Provider) {
