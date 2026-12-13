@@ -111,7 +111,7 @@ Pass that directory to Suite's `scripts/package-linux.py --package server --cond
 
 ### Independent Conductor release
 
-Conductor has its own version in `package.json` and `installation.toml`. The first product target is Linux x86-64 GNU. The product carries its private Node runtime and exports the `conductor` command. Suite runs the same installed JavaScript modules with its packaged Node. Store workspace state separately from the product prefix.
+Conductor has its own version in `package.json` and `installation.toml`. The product targets Linux x86-64 GNU and Apple silicon macOS. The product carries its private Node runtime and exports the `conductor` command. Suite runs the same installed JavaScript modules with its packaged Node. Store workspace state separately from the product prefix.
 
 Run from the Conductor root with pnpm dependencies installed. Set
 `CONDUCTOR_NODE_ROOT` to the distribution pinned by

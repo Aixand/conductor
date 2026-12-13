@@ -3,7 +3,7 @@ profile = "workspace"
 
 [workspace]
 name = "conductor"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 default-product = "conductor"
 targets = ["linux-x86_64-gnu", "macos-arm64"]
 
@@ -19,7 +19,7 @@ build = [["{python}", "-B", "{root}/scripts/runtime/package-product.py", "--targ
 
 [products.conductor]
 adapter = "native"
-version = "0.1.0-alpha.3"
+version = "0.1.0-alpha.4"
 components = ["runtime"]
 dependencies = []
 stateful = true
