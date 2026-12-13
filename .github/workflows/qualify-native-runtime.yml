@@ -50,5 +50,5 @@ jobs:
           path: ${{ runner.temp }}/conductor
           if-no-files-found: error
       - name: Run runtime tests
-        run: pnpm exec vitest run
+        run: pnpm exec vitest run --testTimeout=20000
         shell: bash

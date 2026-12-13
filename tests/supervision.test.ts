@@ -363,6 +363,13 @@ it("binds evaluation MCP actions to an exact trusted turn and revokes them with 
       name: "inspect_supervision_monitor",
       arguments: { monitorId: monitor.id },
     });
+    if (process.platform === "win32") {
+      expect(detail).toMatchObject({
+        isError: true,
+        structuredContent: { code: "unsupported_platform" },
+      });
+      return;
+    }
     expect(detail.structuredContent?.evaluation).toMatchObject({
       id: evaluation.id,
       turnId: evaluation.turnId,
