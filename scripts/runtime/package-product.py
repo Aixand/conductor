@@ -34,23 +34,36 @@ def main():
         parser.error("Set CONDUCTOR_NODE_ROOT to the pinned Node distribution directory")
 
     runtime = Path(node_root).resolve(strict=True)
-    node = checked_file(runtime / "bin/node", pin["sha256"])
+    windows = args.target == "windows-x86_64-msvc"
+    filename = "node.exe" if windows else "node"
+    node = checked_file(runtime / ("node.exe" if windows else "bin/node"), pin["sha256"])
+    pnpm = shutil.which("pnpm")
+    if pnpm is None:
+        parser.error("Install pnpm before packaging Conductor")
     license_file = checked_file(runtime / "LICENSE", pin["licenseSha256"])
     metadata = tomllib.loads((ROOT / "installation.toml").read_text())
     package = json.loads((ROOT / "package.json").read_text())
     if package["version"] != metadata["products"]["conductor"]["version"] or package["version"] != metadata["workspace"]["version"]:
         raise ValueError("Conductor package, workspace and product versions must agree")
 
-    subprocess.run(["pnpm", "build"], cwd=ROOT, check=True)
+    subprocess.run([pnpm, "build"], cwd=ROOT, check=True)
     command = [sys.executable, "-B", str(HERE / "package-suite.py"), "--output", str(args.output / "runtime")]
     if os.environ.get("CONDUCTOR_OFFLINE") == "1":
         command.append("--offline")
     subprocess.run(command, cwd=ROOT, check=True)
     (args.output / "node/bin").mkdir(parents=True)
-    shutil.copy2(node, args.output / "node/bin/node")
+    shutil.copy2(node, args.output / "node/bin" / filename)
     shutil.copyfile(license_file, args.output / "node/LICENSE")
     shutil.copyfile(HERE / "launch.mjs", args.output / "launch.mjs")
     (args.output / "bin").mkdir()
+    if windows:
+        subprocess.run([
+            "rustup", "run", "1.95.0", "rustc", "--edition=2021", "-O",
+            "--target", "x86_64-pc-windows-msvc", "-C", "target-feature=+crt-static",
+            str(HERE / "launch-windows.rs"), "-o", str(args.output / "bin/conductor.exe"),
+        ], check=True)
+        return
+
     launcher = args.output / "bin/conductor"
     launcher.write_text(
         '#!/bin/sh\nset -eu\n'

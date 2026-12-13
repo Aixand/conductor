@@ -18,6 +18,8 @@ jobs:
             target: linux-x86_64-gnu
           - os: macos-26
             target: macos-arm64
+          - os: windows-2022
+            target: windows-x86_64-msvc
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
         with:
           repository: Aixand/aixand-suite
-          ref: 8972b9166021392c18eebe86ebd5344b3107fefa
+          ref: 03d4c07ebdc796428d34cce103249df31f8d59fe
           path: aixand-suite
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -44,8 +46,9 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           set -euo pipefail
-          export CONDUCTOR_NODE_ROOT="$(dirname "$(dirname "$(command -v node)")")"
+          export CONDUCTOR_NODE_ROOT="$(node -p 'const path = require("node:path"); const bin = path.dirname(process.execPath); process.platform === "win32" ? bin : path.dirname(bin)')"
           if [[ "$TARGET" == macos-arm64 ]]; then export MACOSX_DEPLOYMENT_TARGET=26.0; fi
+          if [[ "$TARGET" == windows-x86_64-msvc ]]; then rustup toolchain install 1.95.0 --profile minimal; fi
           npm install --global pnpm@11.24.0
           pnpm install --frozen-lockfile
 
@@ -58,6 +61,15 @@ jobs:
           python -B "$cli" --project "$PWD" export-release --artifact "$root/artifact" --report "$root/install.json" --output "$root/handoff"
           python -B "$suite/scripts/release/product-bundle.py" conductor --handoff "$root/handoff" --output "$root/release" > "$root/release/bundle.json"
 
+      - name: Install the Unix release archive
+        if: runner.os != 'Windows'
+        working-directory: conductor
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/conductor-product"
           archive="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["file"])' "$root/release/bundle.json")"
           tar -xf "$root/release/$archive" -C "$root"
           bundle="$root/${archive%.tar.gz}"
@@ -71,8 +83,102 @@ jobs:
           installed="$(dirname "${candidates[0]}")"
           "$installed/node/bin/node" scripts/runtime/verify-launch.mjs "$installed" "$TARGET"
 
+      - name: Install the Windows release archive
+        if: runner.os == 'Windows'
+        working-directory: conductor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP conductor-product
+          $record = Get-Content -Raw (Join-Path $root release/bundle.json) | ConvertFrom-Json
+          $archive = Join-Path $root ('release/' + $record.file)
+          tar.exe -xf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { throw 'Could not unpack the Windows release archive.' }
+          $bundle = Join-Path $root ([IO.Path]::GetFileNameWithoutExtension($record.file))
+          $env:HOME = Join-Path $root home
+          $env:AIXAND_INSTALLER_CACHE = Join-Path $root bootstrap-cache
+          $store = Join-Path $root store
+          & (Join-Path $bundle bootstrap/bootstrap.ps1) install --artifact (Join-Path $bundle artifacts) `
+            --prefix $store --scope private --owner release-qualification --expected-sha256 $record.manifestSha256
+          if ($LASTEXITCODE -ne 0) { throw 'Windows product bootstrap failed.' }
+          & (Join-Path $store bin/conductor.exe) --version
+          if ($LASTEXITCODE -ne 0) { throw 'The installed Windows command failed.' }
+          $packages = @(Get-ChildItem -LiteralPath (Join-Path $store payloads/conductor) -Directory)
+          if ($packages.Count -ne 1) { throw 'Expected one installed Conductor payload.' }
+          $installed = $packages[0].FullName
+          & (Join-Path $installed node/bin/node.exe) scripts/runtime/verify-launch.mjs $installed windows-x86_64-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Windows runtime smoke test failed.' }
+
+      - name: Run runtime tests
+        working-directory: conductor
+        shell: bash
+        run: pnpm exec vitest run --testTimeout=20000
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: conductor-product-${{ matrix.target }}
           path: ${{ runner.temp }}/conductor-product/release
+          if-no-files-found: error
+
+  windows-suite-server:
+    needs: native
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          repository: Aixand/aixand-suite
+          ref: 03d4c07ebdc796428d34cce103249df31f8d59fe
+          path: aixand-suite
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: conductor-product-windows-x86_64-msvc
+          path: ${{ runner.temp }}/qualified-conductor
+      - name: Build the private Suite Server installer
+        working-directory: aixand-suite
+        shell: pwsh
+        env:
+          AIXAND_RELEASE_SEQUENCE: '0'
+          AIXAND_SKIP_PATH_REGISTRATION: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP qualified-conductor
+          $record = Get-Content -Raw (Join-Path $root bundle.json) | ConvertFrom-Json
+          $archive = Join-Path $root $record.file
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $record.sha256) {
+            throw 'Conductor archive checksum differs from the native qualification output.'
+          }
+          tar.exe -xf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { throw 'Could not unpack the qualified product handoff.' }
+          $handoff = Join-Path $root ([IO.Path]::GetFileNameWithoutExtension($record.file))
+          ./build-windows.ps1 -Package server -WithoutVoice `
+            -OutputDirectory (Join-Path $env:RUNNER_TEMP ax-server) -ConductorProduct $handoff
+
+      - name: Install and exercise the packaged Suite Server
+        working-directory: aixand-suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -Raw (Join-Path $env:RUNNER_TEMP qualified-conductor/bundle.json) | ConvertFrom-Json
+          $build = Join-Path $env:RUNNER_TEMP ax-server/output/installers/server
+          $installer = Join-Path $build Aixand-Server-windows-x86_64-setup.exe
+          $result = Join-Path $env:RUNNER_TEMP suite-server-proof
+          New-Item -ItemType Directory -Path $result | Out-Null
+          node scripts/runtime/verify-windows-conductor-installation.mjs $installer $manifest.productRelease |
+            Tee-Object -FilePath (Join-Path $result installed-server-proof.json)
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Suite Server qualification failed.' }
+          Copy-Item -LiteralPath $installer -Destination $result
+          Copy-Item -LiteralPath "$installer.sha256" -Destination $result
+          tar.exe -cf (Join-Path $result qualification-tools.tar) scripts/runtime/verify-windows-conductor-installation.mjs `
+            scripts/runtime/verify-server.mjs scripts/runtime/platform.mjs mcps/orchestration/tests/carrier_support.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not package the portable qualification tools.' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: private-windows-suite-server
+          path: ${{ runner.temp }}/suite-server-proof
           if-no-files-found: error
