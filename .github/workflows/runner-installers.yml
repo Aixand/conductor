@@ -2,10 +2,22 @@ name: Runner product installers
 
 on:
   pull_request:
-    paths: ['workflow/runner/**', 'workflow/ir/**', 'scripts/runtime/dependencies*', '.github/workflows/runner-installers.yml']
+    paths:
+      [
+        "workflow/runner/**",
+        "workflow/ir/**",
+        "scripts/runtime/dependencies*",
+        ".github/workflows/runner-installers.yml",
+      ]
   push:
     branches: [main]
-    paths: ['workflow/runner/**', 'workflow/ir/**', 'scripts/runtime/dependencies*', '.github/workflows/runner-installers.yml']
+    paths:
+      [
+        "workflow/runner/**",
+        "workflow/ir/**",
+        "scripts/runtime/dependencies*",
+        ".github/workflows/runner-installers.yml",
+      ]
   workflow_dispatch:
   workflow_call:
 
@@ -19,16 +31,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15-intel, macos-26, windows-2022]
+        os:
+          [
+            ubuntu-22.04,
+            ubuntu-22.04-arm,
+            macos-15-intel,
+            macos-26,
+            windows-2022,
+          ]
     defaults:
       run:
         working-directory: conductor/workflow/runner
     env:
-      PYTHONDONTWRITEBYTECODE: '1'
-      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUTF8: "1"
       UV_LINK_MODE: copy
-      CARGO_PROFILE_TEST_DEBUG: '0'
-      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Preserve the file bytes used by the notice inventory
         if: runner.os == 'Windows'
@@ -40,10 +59,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
-          python-version: '3.12.10'
+          python-version: "3.12.10"
       - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
         with:
-          version: '0.12.7'
+          version: "0.12.7"
       - name: Prepare the pinned Undercurrent source
         run: python -B ../../scripts/runtime/dependencies.py --output ../../../undercurrent
       - run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy

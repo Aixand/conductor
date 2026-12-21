@@ -3,8 +3,26 @@ name: Build and qualify native Conductor products
 on:
   push:
     branches: [main]
-    paths: ['packages/**', 'scripts/runtime/**', 'tests/*.ts', 'tests/fixtures/**', '*.json', '*.yaml', 'installation.toml', '.github/workflows/qualify-product.yml']
+    paths:
+      [
+        "packages/**",
+        "scripts/runtime/**",
+        "scripts/checks/github-release.py",
+        "tests/*.ts",
+        "tests/fixtures/**",
+        "*.json",
+        "*.yaml",
+        "installation.toml",
+        ".github/workflows/qualify-product.yml",
+      ]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Select a matching vVERSION tag for draft or publish
+        type: choice
+        options: [verify, draft, publish]
+        default: verify
+        required: true
 
 permissions:
   contents: read
@@ -120,3 +138,56 @@ jobs:
           name: conductor-product-${{ matrix.target }}
           path: ${{ runner.temp }}/conductor-product/release
           if-no-files-found: error
+
+  assets:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: conductor-product-*
+          path: native
+      - name: Check versions, targets and archive hashes from this run
+        env:
+          RELEASE: ${{ inputs.release || 'verify' }}
+        run: |
+          args=()
+          if [[ "$RELEASE" != verify ]]; then
+            test "$GITHUB_REF_TYPE" = tag
+            args+=(--tag "$GITHUB_REF_NAME")
+          fi
+          python3 -B scripts/checks/github-release.py native assets "${args[@]}"
+          (cd assets && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: github-release-assets
+          path: assets/
+          if-no-files-found: error
+
+  release:
+    needs: assets
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && (inputs.release == 'draft' || inputs.release == 'publish')
+    runs-on: ubuntu-24.04
+    environment: github-release
+    concurrency: github-release-${{ github.ref }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: github-release-assets
+          path: assets
+      - name: Create a new release without replacing existing assets
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          sha256sum --check SHA256SUMS
+          args=(--verify-tag --generate-notes --title "Conductor $GITHUB_REF_NAME")
+          if [[ "$RELEASE" == draft ]]; then args+=(--draft); fi
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${args[@]}" SHA256SUMS conductor-*

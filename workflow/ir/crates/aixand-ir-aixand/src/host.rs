@@ -214,7 +214,7 @@ fn initialize_configured(settings: &PythonInterpreter) -> Result<(), Failure> {
 #[cfg(unix)]
 unsafe fn set_path(
     config: *mut ffi::PyConfig,
-    field: *mut *mut std::ffi::c_int,
+    field: *mut *mut libc::wchar_t,
     path: &std::path::Path,
 ) -> Result<(), Failure> {
     use std::{ffi::CString, os::unix::ffi::OsStrExt};

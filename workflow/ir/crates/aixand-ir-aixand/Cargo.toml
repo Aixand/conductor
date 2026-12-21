@@ -19,6 +19,9 @@ serde.workspace = true
 tokio.workspace = true
 pyo3 = { version = "0.29", features = ["auto-initialize"] }
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 tokio-util.workspace = true
 clap.workspace = true

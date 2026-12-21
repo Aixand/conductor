@@ -8,7 +8,7 @@ on:
       - workflow/runner/python/**
       - workflow/runner/tests/python/**
   push:
-    tags: ['runner-client/v*']
+    tags: ["runner-client/v*"]
     branches: [main]
     paths:
       - .github/workflows/registry-release.yml
@@ -31,10 +31,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
-          python-version: '3.12.10'
+          python-version: "3.12.10"
       - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
         with:
-          version: '0.12.7'
+          version: "0.12.7"
       - name: Check package identity and release tag
         run: |
           python - <<'PY'

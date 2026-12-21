@@ -145,7 +145,9 @@ pub(crate) fn saved_executable_mismatch() -> Error {
 #[derive(Debug)]
 struct VerifiedSavedStorage {
     #[cfg(windows)]
-    _files: Vec<undercurrent_platform_windows::PinnedPath>,
+    _directory: undercurrent_platform_windows::PinnedPath,
+    #[cfg(windows)]
+    _files: Vec<std::fs::File>,
 }
 
 const SAVED_SQLITE_FILES: [&str; 4] = ["", "-wal", "-shm", "-journal"];
@@ -190,23 +192,33 @@ fn verify_private_saved_registry(database: &std::path::Path) -> Result<VerifiedS
 }
 
 #[cfg(windows)]
+mod windows;
+
+#[cfg(windows)]
 fn verify_private_saved_registry(database: &std::path::Path) -> Result<VerifiedSavedStorage> {
-    use undercurrent_platform_windows::pin_private_state_path;
+    use undercurrent_platform_windows::PinnedPath;
 
     let directory = database.parent().ok_or_else(unavailable)?;
     let filename = database.file_name().ok_or_else(unavailable)?;
-    let directory_pin = pin_private_state_path(directory, true).map_err(|_| unavailable())?;
-    let mut files = vec![directory_pin];
+    let directory_pin = PinnedPath::directory(directory).map_err(|_| unavailable())?;
+    windows::verify_access(directory_pin.file()).map_err(|_| unavailable())?;
+    let mut files = Vec::new();
     for suffix in SAVED_SQLITE_FILES {
         let mut name = filename.to_os_string();
         name.push(suffix);
-        match pin_private_state_path(&directory.join(name), false) {
-            Ok(file) => files.push(file),
+        match windows::open_state_file(&directory.join(name)) {
+            Ok(file) => {
+                windows::verify_access(&file).map_err(|_| unavailable())?;
+                files.push(file);
+            }
             Err(error) if !suffix.is_empty() && error.kind() == std::io::ErrorKind::NotFound => (),
             Err(_) => return Err(unavailable()),
         }
     }
-    Ok(VerifiedSavedStorage { _files: files })
+    Ok(VerifiedSavedStorage {
+        _directory: directory_pin,
+        _files: files,
+    })
 }
 
 fn verify_saved_executable(
@@ -706,6 +718,33 @@ mod tests {
             }}),
         };
         Ok((home, publisher, registry, submission))
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn saved_registry_rejects_links_and_shared_access_without_repairing_it() -> Result<()> {
+        let (_home, publisher, registry, _) = saved_fixture()?;
+        drop(publisher);
+        let database = &registry.database;
+        verify_private_saved_registry(database)?;
+        let alias = database.with_extension("link");
+        std::fs::hard_link(database, &alias)?;
+        assert!(verify_private_saved_registry(database).is_err());
+        std::fs::remove_file(alias)?;
+        verify_private_saved_registry(database)?;
+        let icacls =
+            undercurrent_platform_windows::windows_directory()?.join("System32/icacls.exe");
+        assert!(
+            std::process::Command::new(icacls)
+                .arg(database)
+                .args(["/grant", "*S-1-5-32-545:R"])
+                .status()?
+                .success()
+        );
+        for _ in 0..2 {
+            assert!(verify_private_saved_registry(database).is_err());
+        }
+        Ok(())
     }
 
     #[test]

@@ -2,10 +2,10 @@ name: Workflow definitions
 
 on:
   pull_request:
-    paths: ['.github/workflows/**', '.github/actionlint.yaml']
+    paths: [".github/workflows/**", ".github/actionlint.yaml"]
   push:
     branches: [main]
-    paths: ['.github/workflows/**', '.github/actionlint.yaml']
+    paths: [".github/workflows/**", ".github/actionlint.yaml"]
   workflow_dispatch:
 
 permissions:

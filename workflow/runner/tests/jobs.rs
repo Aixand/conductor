@@ -5,7 +5,6 @@ use aixand_ir_runner::{
 use async_trait::async_trait;
 use job_runner::{
     Service, Submission,
-    client::Client,
     engine::{Engine, IrEngine},
     model::{Events, Job, JobState, Request},
 };
@@ -562,6 +561,7 @@ async fn cleanup_failure_is_uncertain_and_runtime_changes_block_queued_work() {
 #[cfg(unix)]
 #[tokio::test]
 async fn ownership_socket_protocol_and_unknown_jobs_are_explicit() {
+    use job_runner::client::Client;
     use tokio::{
         io::{AsyncReadExt, AsyncWriteExt},
         net::UnixStream,

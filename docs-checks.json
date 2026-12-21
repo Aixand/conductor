@@ -1,10 +1,17 @@
 {
   "version": 1,
   "include": [
-    "README.md", "CONTRIBUTING.md", "docs/**/*.md", "packages/*/*/README.md",
-    "workflow/*.md", "workflow/ir/README.md", "workflow/ir/docs/**/*.md",
-    "workflow/ir/examples/*/README.md", "workflow/runner/README.md",
-    "workflow/runner/docs/**/*.md", "workflow/runner/python/README.md",
+    "README.md",
+    "CONTRIBUTING.md",
+    "docs/**/*.md",
+    "packages/*/*/README.md",
+    "workflow/*.md",
+    "workflow/ir/README.md",
+    "workflow/ir/docs/**/*.md",
+    "workflow/ir/examples/*/README.md",
+    "workflow/runner/README.md",
+    "workflow/runner/docs/**/*.md",
+    "workflow/runner/python/README.md",
     "workflow/runner/python/docs/**/*.md"
   ],
   "exclude": [],

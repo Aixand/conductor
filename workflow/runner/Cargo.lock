@@ -42,6 +42,7 @@ dependencies = [
  "aixand-ir",
  "aixand-ir-runner",
  "async-trait",
+ "libc",
  "pyo3",
  "serde",
  "serde_json",
@@ -94,6 +95,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "uuid",
+ "windows-sys",
 ]
 
 [[package]]

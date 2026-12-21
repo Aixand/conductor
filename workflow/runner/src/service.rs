@@ -3246,7 +3246,9 @@ impl Service {
     }
 }
 
+#[cfg(unix)]
 struct SocketFile(PathBuf);
+#[cfg(unix)]
 impl Drop for SocketFile {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);

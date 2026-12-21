@@ -41,16 +41,19 @@ uuid = { version = "1", features = ["v4"] }
 rustix = { version = "1", features = ["process"] }
 
 [target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_SystemServices"] }
 undercurrent-platform-windows = { package = "aixand-undercurrent-platform-windows", version = "=0.1.0-beta", path = "../../../undercurrent/crates/undercurrent-platform-windows" }
 
 [dev-dependencies]
 tempfile = "3"
 
 [lints.rust]
-unsafe_code = "forbid"
+# Only the saved-registry Windows handle inspection uses FFI.
+unsafe_code = "deny"
 unused_must_use = "deny"
 
 [lints.clippy]
+undocumented_unsafe_blocks = "deny"
 dbg_macro = "deny"
 todo = "deny"
 unimplemented = "deny"

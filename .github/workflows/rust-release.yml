@@ -2,11 +2,25 @@ name: Workflow IR and Runner crates
 
 on:
   pull_request:
-    paths: ['workflow/ir/**', 'workflow/runner/**', 'scripts/runtime/dependencies*', 'scripts/checks/crate-release.py', '.github/workflows/rust-release.yml']
+    paths:
+      [
+        "workflow/ir/**",
+        "workflow/runner/**",
+        "scripts/runtime/dependencies*",
+        "scripts/checks/crate-release.py",
+        ".github/workflows/rust-release.yml",
+      ]
   push:
     branches: [main]
-    tags: ['ir/v*', 'runner/v*']
-    paths: ['workflow/ir/**', 'workflow/runner/**', 'scripts/runtime/dependencies*', 'scripts/checks/crate-release.py', '.github/workflows/rust-release.yml']
+    tags: ["ir/v*", "runner/v*"]
+    paths:
+      [
+        "workflow/ir/**",
+        "workflow/runner/**",
+        "scripts/runtime/dependencies*",
+        "scripts/checks/crate-release.py",
+        ".github/workflows/rust-release.yml",
+      ]
   workflow_dispatch:
 
 permissions:
@@ -17,10 +31,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RUSTUP_TOOLCHAIN: '1.95.0'
-  CARGO_PROFILE_TEST_DEBUG: '0'
-  CARGO_PROFILE_DEV_DEBUG: '0'
-  PYTHONDONTWRITEBYTECODE: '1'
+  RUSTUP_TOOLCHAIN: "1.95.0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
   check:
@@ -33,10 +47,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
-          python-version: '3.12.10'
+          python-version: "3.12.10"
       - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
         with:
-          version: '0.12.7'
+          version: "0.12.7"
       - run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt
       - run: python conductor/scripts/runtime/dependencies.py --output undercurrent
       - name: Check release versions before publication
@@ -80,7 +94,7 @@ jobs:
 
   publish:
     if: >-
-      always() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      !cancelled() && github.event_name == 'push' && github.ref_type == 'tag' &&
       needs.check.result == 'success' &&
       (startsWith(github.ref, 'refs/tags/ir/v') ||
        (startsWith(github.ref, 'refs/tags/runner/v') && needs.installers.result == 'success'))
@@ -94,7 +108,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
-          python-version: '3.12.10'
+          python-version: "3.12.10"
       - run: rustup toolchain install 1.95.0 --profile minimal
       - run: python conductor/scripts/runtime/dependencies.py --output undercurrent
       - run: python conductor/scripts/checks/crate-release.py "$GITHUB_REF_NAME"

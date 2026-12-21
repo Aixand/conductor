@@ -44,6 +44,7 @@ dependencies = [
  "aixand-ir-runner",
  "async-trait",
  "clap",
+ "libc",
  "pyo3",
  "serde",
  "serde_json",
