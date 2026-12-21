@@ -434,7 +434,7 @@ pub(crate) async fn verify_incident(
         || !valid_id(&expected.id)
         || !valid_id(&expected.decision_id)
         || if heartbeat {
-            !expected.last_sequence.is_some_and(|sequence| sequence > 0)
+            expected.last_sequence.is_none_or(|sequence| sequence == 0)
         } else {
             expected.last_sequence.is_some()
         }
@@ -1314,6 +1314,10 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     fn start_job_budget(
         &self,
         job: &str,

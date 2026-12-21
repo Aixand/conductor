@@ -22,7 +22,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {"target", ".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".runner", "build", "dist"}
-RUNNER_ENTRIES = [".github", ".gitignore", ".python-version", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE",
+RUNNER_ENTRIES = [".gitignore", ".python-version", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE",
                   "dev.sh", "dev.ps1", "docs", "examples", "installation.toml", "licenses", "pyproject.toml",
                   "python", "rust-toolchain.toml", "rustfmt.toml", "scripts", "src", "tests", "tools"]
 

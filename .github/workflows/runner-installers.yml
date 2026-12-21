@@ -1,0 +1,62 @@
+name: Runner product installers
+
+on:
+  pull_request:
+    paths: ['workflow/runner/**', 'workflow/ir/**', 'scripts/runtime/dependencies*', '.github/workflows/runner-installers.yml']
+  push:
+    branches: [main]
+    paths: ['workflow/runner/**', 'workflow/ir/**', 'scripts/runtime/dependencies*', '.github/workflows/runner-installers.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  product:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15-intel, macos-26, windows-2022]
+    defaults:
+      run:
+        working-directory: conductor/workflow/runner
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+      UV_LINK_MODE: copy
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - name: Preserve the file bytes used by the notice inventory
+        if: runner.os == 'Windows'
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          path: conductor
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.10'
+      - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
+        with:
+          version: '0.12.7'
+      - name: Prepare the pinned Undercurrent source
+        run: python -B ../../scripts/runtime/dependencies.py --output ../../../undercurrent
+      - run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy
+      - run: uv sync --project tools --locked --python 3.12.14
+      - name: Native Windows command launcher toolchain
+        if: runner.os == 'Windows'
+        run: rustup toolchain install 1.98.0 --profile minimal
+      - run: python -B scripts/product_checks.py check
+      - run: python -B scripts/product_checks.py test
+      - name: Build and qualify native product and SDK
+        run: python -B scripts/build_installers.py --output dist/installers
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: runner-${{ runner.os }}-${{ runner.arch }}
+          path: conductor/workflow/runner/dist/installers/
+          if-no-files-found: error

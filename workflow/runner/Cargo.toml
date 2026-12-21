@@ -5,8 +5,9 @@ edition = "2024"
 rust-version = "1.95"
 description = "Local durable jobs for Aixand IR workflows"
 license = "Apache-2.0"
-repository = "https://github.com/Aixand/aixand-suite"
+repository = "https://github.com/Aixand/conductor"
 readme = "README.md"
+include = ["src/**", "LICENSE", "README.md", "Cargo.lock"]
 
 [lib]
 name = "job_runner"

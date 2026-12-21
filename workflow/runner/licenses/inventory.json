@@ -1,7 +1,7 @@
 {
   "features": [],
   "inputs": {
-    "ir:Cargo.toml": "d106809272164ee313759e152039d10c0f96408229a9891118265ea36f2f3ab9",
+    "ir:Cargo.toml": "81783d17df66362b00afc9fe2fc144eb7314028ccb1172070e021852d9ddc435",
     "ir:LICENSE": "8fcd1a613b2bfb545733f1d98aa0cc5f932ebd9fbbc3623cb07c1572ed91ead3",
     "ir:crates/aixand-ir-aixand/Cargo.toml": "754d30dd7974a261abd0f8d77a185ab5823a63d2d4de6d3e9ff1b0f4d2af3908",
     "ir:crates/aixand-ir-authoring/Cargo.toml": "de07c4dcef56ac7eddac9709b787b3f1028fb32dacedd1cdbfbab5e24422f76e",
@@ -10,9 +10,9 @@
     "ir:crates/aixand-ir-runner/Cargo.toml": "3959fc2297e1672023a36b4383d8ecba59bcc1d733ae6204cdb39ffbd8cd0062",
     "ir:crates/aixand-ir-verifier/Cargo.toml": "a0fd50ee339ad04fa86e7cd1f282b0750f55c98e0a46662ab5783579a9f10c22",
     "ir:crates/aixand-ir/Cargo.toml": "cd6f5983a24209d2770d0e67485cbd65fa18853de85a49f79f384f717c486b9d",
-    "ir:crates/aixand-sentinel-client/Cargo.toml": "a7f09d74c5743af67d697eb5d1cee31ab015dc1737d5899615389a1a4ef72971",
-    "runner:Cargo.lock": "9d5134f77bc200906b1bbd239a8db088ca13c3553516a1fdef1b9d354acbf1ad",
-    "runner:Cargo.toml": "1b8bb9d258fe6c11f140ea0343b8194933e456950bd3647433bd78bc87c2ec63",
+    "ir:crates/aixand-sentinel-client/Cargo.toml": "1c56cc259ed437c37b71605041e7a01a6791b654c7f41857dfa4b4be803d7519",
+    "runner:Cargo.lock": "fbe1d17b6aaf90b3a5d52fbc253d8ff0cb8f37718d32cb3f1885d482ba95001a",
+    "runner:Cargo.toml": "5889b88b7419e99a77d77085486a30143c46d3881de67106bf95ecf21c563a9a",
     "runner:LICENSE": "8fcd1a613b2bfb545733f1d98aa0cc5f932ebd9fbbc3623cb07c1572ed91ead3",
     "runner:licenses/inputs/jsonschema-LICENSE.txt": "117829c3ca21efb132d81a44b55363d395ab8eea18526873bc828da4c0e5f038",
     "runner:licenses/inputs/provenance.json": "900d95892727834e6f5995572f56189c8c1896648df39583b22e637bdd7176aa",
@@ -22,7 +22,7 @@
     "runner:licenses/inputs/simd-LICENSE.txt": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
     "runner:licenses/inputs/upstream-notices.json": "a8de410551978ea43bdd17789d5310f0b9b0081639d3bb92cbd40665ee7e7ea4",
     "runner:python/LICENSE": "8fcd1a613b2bfb545733f1d98aa0cc5f932ebd9fbbc3623cb07c1572ed91ead3",
-    "runner:python/pyproject.toml": "7f2e28bb1e8ac805eff8c36ff116ea2ee56ce18cc0db6b1f93101c4184c6eecc",
+    "runner:python/pyproject.toml": "ea0e3d3b2fe0caf7b311a5b1fb4cc2f5a1b5dbe46499e489351e2a4e93a4158a",
     "runner:rust-toolchain.toml": "7d21c66a15f41bad66b82ed06a289f5dc8a6e3751951d2696bbf20ce296f2b0f",
     "runner:scripts/third_party_licenses.py": "5bfd16d6006d06a0822e4f4ebeff5ae52381c3d73a50367dab922433e1b9f403",
     "windows-platform:Cargo.toml": "c1edb505117481d6d1bf309e813a28a730373bda39ca93bb381a93c11b53e1b3",
@@ -31,7 +31,7 @@
   },
   "outputs": {
     "RUST-STDLIB.html": "90567e2718bf7fd65a71a3a43c5596488e80e5f51ed02bfea6fec54458b5f3d1",
-    "THIRD-PARTY-NOTICES.txt": "9416482300d19765a67c9ef66de045ef5a359dc97917d85ec6880b2e54d47f1f"
+    "THIRD-PARTY-NOTICES.txt": "0e3877c4c131adbf62dbbef448be8479883c7cabe91d88610c825e0012966eb0"
   },
   "packages": [
     {
@@ -2053,6 +2053,30 @@
       "version": "0.38.2"
     },
     {
+      "archive_sha256": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
+      "declared_license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "name": "linux-raw-sys",
+      "notice_ids": [
+        "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+        "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b",
+        "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+        "a6c48161a09acc75a0e25503bab66a731eb5fba5392ed4bb4743e4ba5085327a"
+      ],
+      "platforms": [
+        "linux-arm64-gnu",
+        "linux-x86_64-gnu"
+      ],
+      "selected_license": "MIT",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "source_files": {
+        "COPYRIGHT": "3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b",
+        "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+        "LICENSE-Apache-2.0_WITH_LLVM-exception": "268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5",
+        "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+      },
+      "version": "0.12.1"
+    },
+    {
       "archive_sha256": "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae",
       "declared_license": "Unicode-3.0",
       "name": "litemap",
@@ -2906,6 +2930,8 @@
         "a6c48161a09acc75a0e25503bab66a731eb5fba5392ed4bb4743e4ba5085327a"
       ],
       "platforms": [
+        "linux-arm64-gnu",
+        "linux-x86_64-gnu",
         "macos-arm64",
         "macos-x86_64"
       ],

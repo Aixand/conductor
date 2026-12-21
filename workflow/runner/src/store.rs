@@ -13,6 +13,10 @@ pub(crate) struct Store {
     pub(crate) connection: Mutex<Connection>,
 }
 
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Keep the owned job or placement inline on the dispatch path"
+)]
 pub(crate) enum Claim {
     Ready(Job),
     CheckChildBudget { id: String, sequence: i64 },
@@ -1291,13 +1295,13 @@ fn control_receipt(c: &Connection, control: &JobControl) -> Result<Option<JobCon
         .optional()?;
     let receipt: Option<JobControlReceipt> =
         saved.map(|row| serde_json::from_str(&row)).transpose()?;
-    if let Some(receipt) = &receipt {
-        if receipt.control != *control {
-            return Err(Error::new(
-                "conflict",
-                "The control key already names a different request",
-            ));
-        }
+    if let Some(receipt) = &receipt
+        && receipt.control != *control
+    {
+        return Err(Error::new(
+            "conflict",
+            "The control key already names a different request",
+        ));
     }
     Ok(receipt)
 }

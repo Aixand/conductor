@@ -2,6 +2,11 @@ name: Runner client package
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/registry-release.yml
+      - workflow/runner/python/**
+      - workflow/runner/tests/python/**
   push:
     tags: ['runner-client/v*']
     branches: [main]

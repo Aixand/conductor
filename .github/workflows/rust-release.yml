@@ -1,0 +1,110 @@
+name: Workflow IR and Runner crates
+
+on:
+  pull_request:
+    paths: ['workflow/ir/**', 'workflow/runner/**', 'scripts/runtime/dependencies*', 'scripts/checks/crate-release.py', '.github/workflows/rust-release.yml']
+  push:
+    branches: [main]
+    tags: ['ir/v*', 'runner/v*']
+    paths: ['workflow/ir/**', 'workflow/runner/**', 'scripts/runtime/dependencies*', 'scripts/checks/crate-release.py', '.github/workflows/rust-release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUSTUP_TOOLCHAIN: '1.95.0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          path: conductor
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.10'
+      - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
+        with:
+          version: '0.12.7'
+      - run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt
+      - run: python conductor/scripts/runtime/dependencies.py --output undercurrent
+      - name: Check release versions before publication
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: python conductor/scripts/checks/crate-release.py "$GITHUB_REF_NAME"
+      - name: Verify independent IR and combined source archives
+        working-directory: conductor/workflow/ir
+        run: |
+          python -m unittest discover -s scripts -v
+          python scripts/package.py package --output "$RUNNER_TEMP/source/ir"
+          python scripts/package.py verify "$RUNNER_TEMP/source/ir"
+          python scripts/package.py package --runner-source ../runner --output "$RUNNER_TEMP/source/runtime"
+          python scripts/package.py verify "$RUNNER_TEMP/source/runtime"
+      - name: Install the SDK fixtures for the embedded interpreter
+        run: |
+          uv venv --python "$(command -v python)" "$RUNNER_TEMP/sdk"
+          uv pip install --python "$RUNNER_TEMP/sdk/bin/python" \
+            aixand-suite-python==0.1.0a2 aixand-agent-manager==0.1.3b2 \
+            aixand-carrier-mcp==0.1.0b0 aixand-undercurrent-sdk==0.1.0b3
+          echo "PYO3_PYTHON=$RUNNER_TEMP/sdk/bin/python" >> "$GITHUB_ENV"
+          echo "AIXAND_IR_SDK_SITE_PACKAGES=$RUNNER_TEMP/sdk/lib/python3.12/site-packages" >> "$GITHUB_ENV"
+      - name: Test IR and verify all crate archives in dependency order
+        working-directory: conductor/workflow/ir
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace --all-features
+          cargo publish --locked --workspace --dry-run
+          cargo package --locked --manifest-path ../runner/Cargo.toml --list
+      - name: Check Runner against published dependencies on its release tag
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/runner/v')
+        run: cargo publish --locked --dry-run --manifest-path conductor/workflow/runner/Cargo.toml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: workflow-source
+          path: ${{ runner.temp }}/source/
+          if-no-files-found: error
+
+  installers:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/runner/v')
+    uses: ./.github/workflows/runner-installers.yml
+
+  publish:
+    if: >-
+      always() && github.event_name == 'push' && github.ref_type == 'tag' &&
+      needs.check.result == 'success' &&
+      (startsWith(github.ref, 'refs/tags/ir/v') ||
+       (startsWith(github.ref, 'refs/tags/runner/v') && needs.installers.result == 'success'))
+    needs: [check, installers]
+    environment: crates-io
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          path: conductor
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.10'
+      - run: rustup toolchain install 1.95.0 --profile minimal
+      - run: python conductor/scripts/runtime/dependencies.py --output undercurrent
+      - run: python conductor/scripts/checks/crate-release.py "$GITHUB_REF_NAME"
+      - name: Publish the selected component
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          test -n "$CARGO_REGISTRY_TOKEN" || { echo 'Configure CARGO_REGISTRY_TOKEN in crates-io'; exit 1; }
+          case "$GITHUB_REF_NAME" in
+            ir/v*) cargo publish --locked --workspace --manifest-path conductor/workflow/ir/Cargo.toml ;;
+            runner/v*) cargo publish --locked --manifest-path conductor/workflow/runner/Cargo.toml ;;
+            *) exit 1 ;;
+          esac

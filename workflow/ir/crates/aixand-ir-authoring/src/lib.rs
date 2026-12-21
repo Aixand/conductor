@@ -171,13 +171,13 @@ impl Authoring {
             } => self.references(&source, expected, Some(before), &sequence),
             Operation::Example { variant } => {
                 let text = match variant {
-                    Example::Hand => include_str!("../../../examples/real-agent/workflow.json"),
+                    Example::Hand => include_str!("../assets/real-agent/workflow.json"),
                     Example::Python => {
-                        include_str!("../../../examples/python/managed_codex_two_turns.json")
+                        include_str!("../assets/python/managed_codex_two_turns.json")
                     }
-                    Example::Branch => include_str!("../../../examples/branching/workflow.json"),
+                    Example::Branch => include_str!("../assets/branching/workflow.json"),
                     Example::BranchPython => {
-                        include_str!("../../../examples/branching/generated.json")
+                        include_str!("../assets/branching/generated.json")
                     }
                 };
                 Ok(json!({"document":parse_json(text)?}))

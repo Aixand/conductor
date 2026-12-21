@@ -435,10 +435,7 @@ impl Service {
             None => (),
             Some(BudgetOwner::Conductor { .. }) if self.root_budget.is_none() => (),
             Some(BudgetOwner::Runner { contract })
-                if self.root_budget.as_ref() == Some(contract) =>
-            {
-                ()
-            }
+                if self.root_budget.as_ref() == Some(contract) => {}
             _ => {
                 return Err(Error::new(
                     "budget_owner_conflict",
@@ -2956,10 +2953,7 @@ impl Service {
                     Ok(()) => (),
                     Err(error)
                         if admission::retryable(&error)
-                            || error.code == "definition_unavailable" =>
-                    {
-                        ()
-                    }
+                            || error.code == "definition_unavailable" => {}
                     Err(error) => return Err(error),
                 }
                 after = budget.seq;

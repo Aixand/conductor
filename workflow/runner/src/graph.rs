@@ -1240,9 +1240,9 @@ pub(crate) fn verify_chat_task(progress: &Json) -> std::result::Result<(), Failu
             .is_some_and(crate::failed_effect::valid_task)
         || !matches!(progress["state"].as_str(), Some("completed" | "failed"))
         || result["outcome"] != progress["state"]
-        || !result["report"]
+        || result["report"]
             .as_str()
-            .is_some_and(|text| !text.trim().is_empty())
+            .is_none_or(|text| text.trim().is_empty())
     {
         return Err(Failure::new(
             "effect_uncertain",
@@ -1837,6 +1837,10 @@ impl WorkerRoute {
 
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case", deny_unknown_fields)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Keep the owned job or placement inline on the dispatch path"
+)]
 enum GraphWorkerPlacement {
     Retained,
     Selected {
@@ -1910,7 +1914,7 @@ pub(crate) async fn start_worker_rpc(
     journal: Option<StartJournal<'_>>,
 ) -> Result<Json> {
     let native = matches!(op, "start" | "metered_start");
-    if native && !policy.is_some_and(|p| p.worker_route_max_age().is_some()) {
+    if native && policy.is_none_or(|p| p.worker_route_max_age().is_none()) {
         return exchange_rpc(socket, op, request, None, journal, None).await;
     }
     let operation = if native {
@@ -2103,6 +2107,10 @@ impl Effects {
         Ok(json!(trace.proof(attempts)))
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     async fn authorize(
         &self,
         effect: &'static str,
@@ -2535,10 +2543,7 @@ impl Effects {
                 }
                 Ok(result) => return Ok(result),
                 Err(error)
-                    if !attempt.owner_receipts && error.code == "retryable_effect_rejected" =>
-                {
-                    ()
-                }
+                    if !attempt.owner_receipts && error.code == "retryable_effect_rejected" => {}
                 Err(error)
                     if transient(&error)
                         || error.code.starts_with("suite_")

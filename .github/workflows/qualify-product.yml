@@ -3,6 +3,7 @@ name: Build and qualify native Conductor products
 on:
   push:
     branches: [main]
+    paths: ['packages/**', 'scripts/runtime/**', 'tests/*.ts', 'tests/fixtures/**', '*.json', '*.yaml', 'installation.toml', '.github/workflows/qualify-product.yml']
   workflow_dispatch:
 
 permissions:

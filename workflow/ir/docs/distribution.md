@@ -8,8 +8,10 @@ Internal dependencies carry versions as well as local development paths.
 The CLI and Runner share the Sentinel transport crate.
 
 The source distribution preserves the complete workspace, schemas, catalogs,
-examples and test fixtures. The authoring crate embeds the shared workspace examples,
-which are also used by integration tests. Build authoring from the workspace source artifact.
+examples and test fixtures. The authoring crate embeds its own copies of the shared example JSON files.
+When changing a bundled example, update the matching file in
+`crates/aixand-ir-authoring/assets/` and run `python3 -m unittest discover -s scripts`.
+The package test compares both copies byte for byte.
 Registry publication of individual crates is a separate release action; the local
 artifact workflow does not assert that unpublished packages exist on crates.io.
 

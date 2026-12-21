@@ -618,6 +618,10 @@ impl Store {
         }
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     pub fn amend(
         &self,
         id: &str,
@@ -1173,6 +1177,10 @@ impl Store {
         Ok(record)
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     pub(crate) fn materialize_continuation(
         &self,
         id: &str,

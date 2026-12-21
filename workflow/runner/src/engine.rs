@@ -231,6 +231,10 @@ impl IrEngine {
         Ok(self)
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     async fn prepare(
         &self,
         workflow: &Workflow,

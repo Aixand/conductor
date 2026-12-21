@@ -47,3 +47,33 @@ start work, test an exact retry and a conflicting request with the same key.
   for repeatable examples.
 - Review `git status --short` and `git diff --check` before submitting.
   Stage only the files that belong to the change.
+
+## GitHub Actions and releases
+
+The [repository checks](.github/workflows/repository.yml) run the TypeScript
+tests, check Markdown links and diagrams offline, and check tracked files.
+Run the documentation and file checks locally with
+
+```sh
+python3 -B scripts/checks/check-docs.py --root .
+python3 -B scripts/checks/check-repository-files.py
+python3 -B -m unittest discover -s tests/tooling/checks -p '*_test.py'
+```
+
+Manual runs build and validate artifacts without publishing. Use the
+[Actions tab](https://github.com/Aixand/conductor/actions) to inspect a run.
+
+| Workflow | What it checks | Publication |
+| --- | --- | --- |
+| [Native Conductor](.github/workflows/qualify-product.yml) | Standalone CLI install and runtime tests | Download the qualified archives for a GitHub release |
+| [Runner installers](.github/workflows/runner-installers.yml) | Linux and macOS on x86-64 and ARM64, Windows on x86-64 | Native artifacts and lifecycle reports |
+| [Python client](.github/workflows/registry-release.yml) | Installed wheel on Python 3.11–3.14 | `runner-client/vVERSION` publishes `aixand-conductor` to PyPI |
+| [Rust packages](.github/workflows/rust-release.yml) | IR tests, Cargo dry run, standalone and combined source archives | `ir/vVERSION` or `runner/vVERSION` publishes the selected component to crates.io |
+
+Before tagging Rust packages, update the workspace version, path dependency
+versions, lockfiles and Runner notice inventory together. Each IR crate needs
+a fresh version. Publish IR before Runner so Cargo can resolve its dependencies.
+The Runner release also requires all five installer checks to pass. Configure
+`CARGO_REGISTRY_TOKEN` only in the `crates-io` GitHub environment. Use the
+[Python release instructions](workflow/runner/python/docs/development/verification.md#publish-the-python-client)
+for Python prerelease spelling and trusted publishing.

@@ -970,6 +970,10 @@ impl Store {
         Ok(row)
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Keep the existing operation signature explicit"
+    )]
     pub fn composition_child(
         &self,
         waiting: &Waiting,

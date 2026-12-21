@@ -23,20 +23,25 @@ GNU libc does not establish Ubuntu 22.04 compatibility.
 Build inputs must use this sibling layout:
 
     products/
-      aixand-libraries/
-        filesystem/
-        local-runtime/
       undercurrent/
-      aixand-suite/
+      conductor/
         workflow/runner/
         workflow/ir/
 
 IR and the Windows IPC helper are linked Rust libraries, not services.
-The local-runtime and filesystem libraries go into the installed client's own environment.
-Their source identities and locks are recorded in the assembly manifest.
-Pin and review those source revisions before a public release. Source checkout
-alone is insufficient: this directory must have a committed Git identity before
-`release-check` can approve publication.
+The local-runtime and filesystem wheels come from Conductor's
+[dependency lock](../../../scripts/runtime/dependencies.lock.json). From a fresh
+Conductor checkout, run the following command to prepare the pinned Windows
+adapter source for Cargo. Use an isolated checkout if a sibling already exists.
+
+```sh
+python3 scripts/runtime/dependencies.py --output ../undercurrent
+```
+
+The [installer workflow](../../../.github/workflows/runner-installers.yml)
+uses this layout on all five targets. It checks the native CLI, installed Python
+client, offline bootstrap, upgrades, and state preservation. Each artifact
+includes verification reports and separate Runner and Python client handoffs.
 
 `./dev.sh develop` installs the pinned Rust toolchain and creates a separate
 `tools/.venv` containing the development client and shared libraries.
