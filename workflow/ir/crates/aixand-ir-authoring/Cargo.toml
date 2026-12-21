@@ -9,7 +9,7 @@ repository.workspace = true
 
 [dependencies]
 aixand-ir.workspace = true
-aixand-ir-frontend = { version = "0.1.0-alpha.1", path = "../aixand-ir-frontend" }
+aixand-ir-frontend = { version = "0.1.0-alpha.2", path = "../aixand-ir-frontend" }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

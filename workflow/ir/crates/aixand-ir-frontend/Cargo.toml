@@ -18,7 +18,7 @@ aixand-ir-runner.workspace = true
 async-trait.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
-aixand-ir-verifier = { version = "0.1.0-alpha.1", path = "../aixand-ir-verifier" }
+aixand-ir-verifier = { version = "0.1.0-alpha.2", path = "../aixand-ir-verifier" }
 
 [lints]
 workspace = true

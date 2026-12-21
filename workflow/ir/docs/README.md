@@ -32,7 +32,7 @@ flowchart LR
 | Workflow `ir_version` 0.1 / 0.2 | Document semantics; 0.2 adds branches and pure boolean expressions |
 | Catalog `contract_version` 0.1 | Portable contract format, independent of workflow version |
 | Exact operation ID and version | Contract selection; no code discovery or version-range resolution |
-| Crate version | Build/release identity, currently `0.1.0-alpha.1` in [Cargo.toml](../Cargo.toml) |
+| Crate version | Build/release identity, currently `0.1.0-alpha.2` in [Cargo.toml](../Cargo.toml) |
 | Valid document | Structure and catalog semantics; executable bindings and runtime inputs still need preparation |
 | Operation completes | Its catalog-defined boundary; agent readiness, message delivery and application answers differ |
 | Executor `Completed` event | Workflow outputs evaluated; owning-scope cleanup can still fail |
