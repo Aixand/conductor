@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net$([System.Version]::Parse('$(NETCoreSdkVersion)').Major).0</TargetFramework>
+    <AssemblyName>OfflineCodex</AssemblyName>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+</Project>

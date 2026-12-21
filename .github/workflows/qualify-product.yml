@@ -1,0 +1,121 @@
+name: Build and qualify native Conductor products
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: linux-x86_64-gnu
+          - os: macos-26
+            target: macos-arm64
+          - os: windows-2022
+            target: windows-x86_64-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          path: conductor
+          persist-credentials: false
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          repository: Aixand/aixand-suite
+          ref: 03d4c07ebdc796428d34cce103249df31f8d59fe
+          path: aixand-suite
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.21.0"
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: "3.12.10"
+      - name: Build, install and verify the independent product
+        working-directory: conductor
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          export CONDUCTOR_NODE_ROOT="$(node -p 'const path = require("node:path"); const bin = path.dirname(process.execPath); process.platform === "win32" ? bin : path.dirname(bin)')"
+          if [[ "$TARGET" == macos-arm64 ]]; then export MACOSX_DEPLOYMENT_TARGET=26.0; fi
+          if [[ "$TARGET" == windows-x86_64-msvc ]]; then rustup toolchain install 1.95.0 --profile minimal; fi
+          npm install --global pnpm@11.24.0
+          pnpm install --frozen-lockfile
+
+          root="$RUNNER_TEMP/conductor-product"
+          mkdir -p "$root/release" "$root/home"
+          suite="$GITHUB_WORKSPACE/aixand-suite"
+          cli="$suite/scripts/dev/cli.py"
+          python -B "$cli" --project "$PWD" package --product conductor --output "$root/artifact"
+          python -B "$cli" --project "$PWD" verify --artifact "$root/artifact" --install --report "$root/install.json"
+          python -B "$cli" --project "$PWD" export-release --artifact "$root/artifact" --report "$root/install.json" --output "$root/handoff"
+          python -B "$suite/scripts/release/product-bundle.py" conductor --handoff "$root/handoff" --output "$root/release" > "$root/release/bundle.json"
+
+      - name: Install the Unix release archive
+        if: runner.os != 'Windows'
+        working-directory: conductor
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/conductor-product"
+          archive="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["file"])' "$root/release/bundle.json")"
+          tar -xf "$root/release/$archive" -C "$root"
+          bundle="$root/${archive%.tar.gz}"
+          digest="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["manifestSha256"])' "$root/release/bundle.json")"
+          HOME="$root/home" AIXAND_INSTALLER_CACHE="$root/bootstrap-cache" "$bundle/bootstrap/bootstrap.sh" install \
+            --artifact "$bundle/artifacts" --prefix "$root/store" --scope private --owner release-qualification \
+            --expected-sha256 "$digest"
+          "$root/store/bin/conductor" --version
+          candidates=("$root"/store/payloads/conductor/*/launch.mjs)
+          [[ ${#candidates[@]} == 1 && -f "${candidates[0]}" ]]
+          installed="$(dirname "${candidates[0]}")"
+          "$installed/node/bin/node" scripts/runtime/verify-launch.mjs "$installed" "$TARGET"
+
+      - name: Install the Windows release archive
+        if: runner.os == 'Windows'
+        working-directory: conductor
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP conductor-product
+          $record = Get-Content -Raw (Join-Path $root release/bundle.json) | ConvertFrom-Json
+          $archive = Join-Path $root ('release/' + $record.file)
+          tar.exe -xf $archive -C $root
+          if ($LASTEXITCODE -ne 0) { throw 'Could not unpack the Windows release archive.' }
+          $bundle = Join-Path $root ([IO.Path]::GetFileNameWithoutExtension($record.file))
+          $env:HOME = Join-Path $root home
+          $env:AIXAND_INSTALLER_CACHE = Join-Path $root bootstrap-cache
+          $store = Join-Path $root store
+          & (Join-Path $bundle bootstrap/bootstrap.ps1) install --artifact (Join-Path $bundle artifacts) `
+            --prefix $store --scope private --owner release-qualification --expected-sha256 $record.manifestSha256
+          if ($LASTEXITCODE -ne 0) { throw 'Windows product bootstrap failed.' }
+          & (Join-Path $store bin/conductor.exe) --version
+          if ($LASTEXITCODE -ne 0) { throw 'The installed Windows command failed.' }
+          $packages = @(Get-ChildItem -LiteralPath (Join-Path $store payloads/conductor) -Directory)
+          if ($packages.Count -ne 1) { throw 'Expected one installed Conductor payload.' }
+          $installed = $packages[0].FullName
+          & (Join-Path $installed node/bin/node.exe) scripts/runtime/verify-launch.mjs $installed windows-x86_64-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Installed Windows runtime smoke test failed.' }
+
+      - name: Run runtime tests
+        working-directory: conductor
+        shell: bash
+        run: pnpm exec vitest run --testTimeout=60000 --hookTimeout=60000
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: conductor-product-${{ matrix.target }}
+          path: ${{ runner.temp }}/conductor-product/release
+          if-no-files-found: error

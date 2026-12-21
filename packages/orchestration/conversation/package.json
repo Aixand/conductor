@@ -1,0 +1,31 @@
+{
+  "name": "@conductor/conversation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./local": "./dist/local.js",
+    "./data-route": "./dist/data-route.js",
+    "./commands": "./dist/commands.js",
+    "./scope": "./dist/scope.js",
+    "./provider-starts": "./dist/provider-starts.js",
+    "./quota": "./dist/quota.js",
+    "./response-admission": "./dist/response-admission.js",
+    "./journal": "./dist/journal.js",
+    "./launch-resources": "./dist/launch-resources.js",
+    "./suite-stdio": "./dist/suite-operation-stdio.js"
+  },
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@conductor/connect": "workspace:*",
+    "@conductor/manager-suite": "workspace:*",
+    "@conductor/operations": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13"
+  }
+}

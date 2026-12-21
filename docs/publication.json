@@ -1,0 +1,606 @@
+{
+  "schema": 1,
+  "project": "conductor",
+  "sourceRoot": "repository",
+  "pages": [
+    {
+      "file": "docs/README.md",
+      "slug": "overview",
+      "section": "Overview",
+      "order": 1,
+      "description": "Find setup instructions, operating guides, policy references and examples for Conductor."
+    },
+    {
+      "file": "docs/getting-started/installation.md",
+      "slug": "installation",
+      "section": "Getting started",
+      "order": 2,
+      "description": "Install the native CLI or build the TypeScript workspace, Rust verifier and Runner from source."
+    },
+    {
+      "file": "docs/getting-started/quickstart.md",
+      "slug": "quickstart",
+      "section": "Getting started",
+      "order": 3,
+      "description": "Inspect a private scheduler and verify two documents without connecting to a provider."
+    },
+    {
+      "file": "docs/architecture.md",
+      "slug": "architecture",
+      "section": "Overview",
+      "order": 4,
+      "description": "Trace a scheduled workflow through Conductor and find the package responsible for each step."
+    },
+    {
+      "file": "docs/troubleshooting.md",
+      "slug": "troubleshooting",
+      "section": "Overview",
+      "order": 5,
+      "description": "Resolve build errors, missing operations, stalled schedules and uncertain submissions."
+    },
+    {
+      "file": "docs/guides/conversations.md",
+      "slug": "guides/conversations",
+      "section": "Orchestration",
+      "order": 6,
+      "description": "Start a local Manager host, discover a target, send a turn and read the result."
+    },
+    {
+      "file": "docs/guides/suite-projects.md",
+      "slug": "guides/suite-projects",
+      "section": "Orchestration",
+      "order": 7,
+      "description": "Route a paired Suite project through Conductor and manage its active conversations."
+    },
+    {
+      "file": "docs/guides/suite-chat.md",
+      "slug": "guides/suite-chat",
+      "section": "Orchestration",
+      "order": 8,
+      "description": "Configure local and paired Chat routes, enroll a payer and account for tool usage."
+    },
+    {
+      "file": "docs/guides/delegation.md",
+      "slug": "guides/delegation",
+      "section": "Orchestration",
+      "order": 9,
+      "description": "Assign a task to a worker conversation and track, cancel or reassign the attempt."
+    },
+    {
+      "file": "docs/guides/delegation-groups.md",
+      "slug": "guides/delegation-groups",
+      "section": "Orchestration",
+      "order": 10,
+      "description": "Coordinate a group of workers, notify a parent and deliver messages between assignments."
+    },
+    {
+      "file": "docs/guides/work.md",
+      "slug": "guides/work",
+      "section": "Orchestration",
+      "order": 11,
+      "description": "Connect Work Manager items to execution attempts and follow a review through completion."
+    },
+    {
+      "file": "packages/orchestration/supervision/README.md",
+      "slug": "guides/supervision",
+      "section": "Orchestration",
+      "order": 12,
+      "description": "Create a monitor, select what it can watch and limit how it can act on its observations."
+    },
+    {
+      "file": "docs/guides/automation.md",
+      "slug": "guides/automation",
+      "section": "Orchestration",
+      "order": 13,
+      "description": "Create schedules, handle missed deadlines, receive events and suspend dispatch when limits are reached."
+    },
+    {
+      "file": "docs/guides/mcp.md",
+      "slug": "guides/mcp",
+      "section": "Orchestration",
+      "order": 14,
+      "description": "Choose a stdio server, configure tool groups and restrict the tools available to a connection."
+    },
+    {
+      "file": "docs/guides/operations.md",
+      "slug": "guides/operations",
+      "section": "Orchestration",
+      "order": 15,
+      "description": "List operations, follow events, publish a reviewed result or cancel a continuation."
+    },
+    {
+      "file": "docs/guides/activity.md",
+      "slug": "guides/activity",
+      "section": "Orchestration",
+      "order": 16,
+      "description": "Find workflow and Suite Chat activity using the original owner settings."
+    },
+    {
+      "file": "docs/guides/workflows.md",
+      "slug": "guides/workflows",
+      "section": "Workflows",
+      "order": 17,
+      "description": "Connect the workflow MCP server to Runner and handle controls, continuations and human approvals."
+    },
+    {
+      "file": "packages/workflow/authoring/README.md",
+      "slug": "workflows/authoring",
+      "section": "Workflows",
+      "order": 18,
+      "description": "Build typed workflows in TypeScript and validate or export them through the Rust authoring service."
+    },
+    {
+      "file": "packages/workflow/definitions/README.md",
+      "slug": "workflows/definitions",
+      "section": "Workflows",
+      "order": 19,
+      "description": "Publish canonical workflow revisions and resolve them by scope, definition ID and digest."
+    },
+    {
+      "file": "packages/workflow/composition/README.md",
+      "slug": "workflows/composition",
+      "section": "Workflows",
+      "order": 20,
+      "description": "Expand reusable fragments and prepare compositions with exact child definitions and human waits."
+    },
+    {
+      "file": "docs/guides/sentinel.md",
+      "slug": "guides/sentinel",
+      "section": "Sentinel",
+      "order": 21,
+      "description": "Configure policy enforcement, compare a proposed change and rotate service credentials."
+    },
+    {
+      "file": "docs/reference/conversation-policy.md",
+      "slug": "reference/conversation-policy",
+      "section": "Conversation policy",
+      "order": 22,
+      "description": "Authorize conversation changes, recover requests and control access to history and output."
+    },
+    {
+      "file": "docs/reference/quota.md",
+      "slug": "reference/quota",
+      "section": "Conversation policy",
+      "order": 23,
+      "description": "Check account allowances and apply launch limits across providers and workspaces."
+    },
+    {
+      "file": "docs/reference/start-fallback.md",
+      "slug": "reference/start-fallback",
+      "section": "Conversation policy",
+      "order": 24,
+      "description": "Select a fallback environment, review worker settings and reconnect to an existing session."
+    },
+    {
+      "file": "docs/reference/native.md",
+      "slug": "reference/native",
+      "section": "Conversation policy",
+      "order": 25,
+      "description": "Review native launch settings, inspect background work and manage session transfers."
+    },
+    {
+      "file": "docs/reference/data-routes.md",
+      "slug": "reference/data-routes",
+      "section": "Conversation policy",
+      "order": 26,
+      "description": "Restrict where conversation content can go and who can read or transfer native history."
+    },
+    {
+      "file": "docs/reference/turn-policy.md",
+      "slug": "reference/turn-policy",
+      "section": "Conversation policy",
+      "order": 27,
+      "description": "Check live tools, model selection and retained permissions before dispatch."
+    },
+    {
+      "file": "docs/reference/queue.md",
+      "slug": "reference/queue",
+      "section": "Conversation policy",
+      "order": 28,
+      "description": "Handle model confirmations, supervise guidance and release a held message."
+    },
+    {
+      "file": "docs/reference/supervised-delivery.md",
+      "slug": "reference/supervised-delivery",
+      "section": "Conversation policy",
+      "order": 29,
+      "description": "Review automatic and manual delivery of messages queued by a supervisor."
+    },
+    {
+      "file": "docs/reference/chat-metering.md",
+      "slug": "reference/chat-metering",
+      "section": "Conversation policy",
+      "order": 30,
+      "description": "Meter Chat prompts, reserve tokens and transfer responsibility for a conversation."
+    },
+    {
+      "file": "docs/reference/shared-processes.md",
+      "slug": "reference/shared-processes",
+      "section": "Conversation policy",
+      "order": 31,
+      "description": "Review the effect of MCP changes on workers and sessions sharing a process."
+    },
+    {
+      "file": "docs/reference/work-policy.md",
+      "slug": "reference/work-policy",
+      "section": "Work and workflow policy",
+      "order": 32,
+      "description": "Control work item changes, acceptance exceptions, protected reads and scheduled dispatch."
+    },
+    {
+      "file": "docs/reference/supervision-policy.md",
+      "slug": "reference/supervision-policy",
+      "section": "Work and workflow policy",
+      "order": 33,
+      "description": "Authorize monitor evaluations, schedule changes and access to occurrence history."
+    },
+    {
+      "file": "docs/reference/delegation-budgets.md",
+      "slug": "reference/delegation-budgets",
+      "section": "Work and workflow policy",
+      "order": 34,
+      "description": "Allocate a group budget and review estimates, replacement workers and additional funding."
+    },
+    {
+      "file": "docs/reference/workflow-policy.md",
+      "slug": "reference/workflow-policy",
+      "section": "Work and workflow policy",
+      "order": 35,
+      "description": "Check workflow admission, account for usage and respond to protected runtime incidents."
+    },
+    {
+      "file": "docs/reference/cross-scope.md",
+      "slug": "reference/cross-scope",
+      "section": "Work and workflow policy",
+      "order": 36,
+      "description": "Inspect workflow admissions and read inputs or results under an explicit grant."
+    },
+    {
+      "file": "docs/reference/incidents.md",
+      "slug": "reference/incidents",
+      "section": "Work and workflow policy",
+      "order": 37,
+      "description": "Configure heartbeat checks, budget notices, escalation and compensation for failed effects."
+    },
+    {
+      "file": "workflow/ir/docs/README.md",
+      "slug": "ir",
+      "section": "Workflow IR",
+      "order": 38,
+      "description": "Understand portable workflow documents, exact operation contracts and in-memory execution."
+    },
+    {
+      "file": "workflow/ir/docs/authoring.md",
+      "slug": "ir/authoring",
+      "section": "Workflow IR",
+      "order": 39,
+      "description": "Discover catalogs, validate drafts, resolve references and compile restricted Python with the authoring API."
+    },
+    {
+      "file": "workflow/ir/docs/architecture/composition.md",
+      "slug": "ir/architecture",
+      "section": "Workflow IR",
+      "order": 40,
+      "description": "Locate Rust crates and distinguish portable contracts from runtime authority."
+    },
+    {
+      "file": "workflow/ir/docs/architecture/model.md",
+      "slug": "ir/model",
+      "section": "Workflow IR",
+      "order": 41,
+      "description": "Understand workflow inputs, steps, references and published outputs."
+    },
+    {
+      "file": "workflow/ir/docs/architecture/types.md",
+      "slug": "ir/types",
+      "section": "Workflow IR",
+      "order": 42,
+      "description": "Check port compatibility, missing values, opaque resources and conditional expressions."
+    },
+    {
+      "file": "workflow/ir/docs/validation.md",
+      "slug": "ir/validation",
+      "section": "Workflow IR",
+      "order": 43,
+      "description": "Follow a document through parsing, catalog validation, preparation and execution checks."
+    },
+    {
+      "file": "workflow/ir/docs/lifecycles/execution.md",
+      "slug": "ir/execution",
+      "section": "Workflow IR",
+      "order": 44,
+      "description": "Embed the executor, observe operations and reconcile journaled runs after interruption."
+    },
+    {
+      "file": "workflow/ir/docs/lifecycles/scopes.md",
+      "slug": "ir/scopes",
+      "section": "Workflow IR",
+      "order": 45,
+      "description": "Manage opaque resources, cleanup and cancellation within an execution scope."
+    },
+    {
+      "file": "workflow/ir/docs/integrations/sdk.md",
+      "slug": "ir/bindings",
+      "section": "Workflow IR",
+      "order": 46,
+      "description": "Connect host-installed Python SDK bindings to Rust and configure trusted application entry points."
+    },
+    {
+      "file": "workflow/ir/docs/integrations/frontend.md",
+      "slug": "ir/frontend",
+      "section": "Workflow IR",
+      "order": 47,
+      "description": "Translate a restricted Python function to portable IR and locate source diagnostics."
+    },
+    {
+      "file": "workflow/ir/docs/development.md",
+      "slug": "ir/development",
+      "section": "Workflow IR",
+      "order": 48,
+      "description": "Select Rust tests, CLI checks and optional SDK fixtures for a change to the IR workspace."
+    },
+    {
+      "file": "workflow/ir/docs/specification.md",
+      "slug": "ir/specification",
+      "section": "Workflow IR",
+      "order": 49,
+      "description": "Read the normative rules for version 0.1 workflow documents, catalogs and execution."
+    },
+    {
+      "file": "workflow/ir/docs/branching-v0.2.md",
+      "slug": "ir/branching",
+      "section": "Workflow IR",
+      "order": 50,
+      "description": "Use version 0.2 conditional expressions and understand which values are visible in each branch."
+    },
+    {
+      "file": "workflow/ir/docs/decisions.md",
+      "slug": "ir/decisions",
+      "section": "Workflow IR",
+      "order": 51,
+      "description": "Look up the type, identity, cleanup and binding choices behind version 0.1."
+    },
+    {
+      "file": "workflow/ir/docs/distribution.md",
+      "slug": "ir/distribution",
+      "section": "Workflow IR",
+      "order": 52,
+      "description": "Build and verify source archives for Workflow IR alone or together with Runner."
+    },
+    {
+      "file": "workflow/runner/docs/README.md",
+      "slug": "runner",
+      "section": "Runner",
+      "order": 53,
+      "description": "Find the service, storage and execution boundaries for durable local jobs."
+    },
+    {
+      "file": "workflow/runner/docs/architecture/runtime.md",
+      "slug": "runner/architecture/runtime",
+      "section": "Runner",
+      "order": 54,
+      "description": "Follow a job from admission through worker execution and service shutdown."
+    },
+    {
+      "file": "workflow/runner/docs/architecture/ipc.md",
+      "slug": "runner/architecture/ipc",
+      "section": "Runner",
+      "order": 55,
+      "description": "Understand local IPC endpoints and how the service admits a request."
+    },
+    {
+      "file": "workflow/runner/docs/architecture/storage.md",
+      "slug": "runner/architecture/storage",
+      "section": "Runner",
+      "order": 56,
+      "description": "Locate job records, event sequences and checkpoints in the Runner store."
+    },
+    {
+      "file": "workflow/runner/docs/lifecycles/scheduling.md",
+      "slug": "runner/lifecycles/scheduling",
+      "section": "Runner",
+      "order": 57,
+      "description": "Understand worker claims, dependencies and concurrency in graph execution."
+    },
+    {
+      "file": "workflow/runner/docs/lifecycles/recovery.md",
+      "slug": "runner/recovery",
+      "section": "Runner",
+      "order": 58,
+      "description": "Reconcile interrupted work and distinguish a recoverable checkpoint from an uncertain effect."
+    },
+    {
+      "file": "workflow/runner/docs/lifecycles/plans.md",
+      "slug": "runner/lifecycles/plans",
+      "section": "Runner",
+      "order": 59,
+      "description": "Hold and amend an effective plan or register a dependent job."
+    },
+    {
+      "file": "workflow/runner/docs/integrations/effect-hosts.md",
+      "slug": "runner/integrations/effect-hosts",
+      "section": "Runner",
+      "order": 60,
+      "description": "Implement the host operations that start, observe, cancel and acknowledge external work."
+    },
+    {
+      "file": "workflow/runner/docs/integrations/ir-sdk.md",
+      "slug": "runner/integrations/ir-sdk",
+      "section": "Runner",
+      "order": 61,
+      "description": "Connect portable workflows to native bindings and optional SDK execution."
+    },
+    {
+      "file": "workflow/runner/docs/development/verification.md",
+      "slug": "runner/development",
+      "section": "Runner",
+      "order": 62,
+      "description": "Run a local verifier service and select focused tests for Runner changes."
+    },
+    {
+      "file": "workflow/runner/docs/development/installation-ownership.md",
+      "slug": "runner/development/installation-ownership",
+      "section": "Runner",
+      "order": 63,
+      "description": "Identify which installer component owns each runtime, resource and verification step."
+    },
+    {
+      "file": "workflow/runner/docs/reference/protocol.md",
+      "slug": "runner/reference/protocol",
+      "section": "Runner",
+      "order": 64,
+      "description": "Look up Runner requests, response fields, capability checks and errors."
+    },
+    {
+      "file": "workflow/runner/docs/reference/status.md",
+      "slug": "runner/reference/status",
+      "section": "Runner",
+      "order": 65,
+      "description": "Check service capabilities and understand the limits of each execution mode."
+    },
+    {
+      "file": "workflow/runner/docs/installation.md",
+      "slug": "runner/installation",
+      "section": "Runner",
+      "order": 66,
+      "description": "Build and verify a Runner package and manage its installed files and state."
+    },
+    {
+      "file": "workflow/runner/python/docs/README.md",
+      "slug": "runner-client",
+      "section": "Python client",
+      "order": 67,
+      "description": "Use the Python client to submit jobs, follow events and recover a lost reply."
+    },
+    {
+      "file": "workflow/runner/python/docs/architecture/boundary.md",
+      "slug": "runner-client/architecture",
+      "section": "Python client",
+      "order": 68,
+      "description": "Understand what the Python client validates and which decisions belong to Runner."
+    },
+    {
+      "file": "workflow/runner/python/docs/integrations/transport.md",
+      "slug": "runner-client/transport",
+      "section": "Python client",
+      "order": 69,
+      "description": "Connect to the local service over the platform transport and handle connection errors."
+    },
+    {
+      "file": "workflow/runner/python/docs/reference/contracts.md",
+      "slug": "runner-client/contracts",
+      "section": "Python client",
+      "order": 70,
+      "description": "Prepare Python request values and interpret returned records and exceptions."
+    },
+    {
+      "file": "workflow/runner/python/docs/reference/operations.md",
+      "slug": "runner-client/operations",
+      "section": "Python client",
+      "order": 71,
+      "description": "Look up client methods, request parameters and return values."
+    },
+    {
+      "file": "workflow/runner/python/docs/lifecycles/recovery.md",
+      "slug": "runner-client/recovery",
+      "section": "Python client",
+      "order": 72,
+      "description": "Recover a submission by key and decide how to handle uncertain work."
+    },
+    {
+      "file": "workflow/runner/python/docs/lifecycles/observation.md",
+      "slug": "runner-client/observation",
+      "section": "Python client",
+      "order": 73,
+      "description": "Page through retained events and distinguish job completion from the application result."
+    },
+    {
+      "file": "workflow/runner/python/docs/lifecycles/plans.md",
+      "slug": "runner-client/plans",
+      "section": "Python client",
+      "order": 74,
+      "description": "Inspect and amend effective plans and manage dependent jobs from Python."
+    },
+    {
+      "file": "workflow/runner/python/docs/development/verification.md",
+      "slug": "runner-client/development",
+      "section": "Python client",
+      "order": 75,
+      "description": "Test the Python client against fixtures and a running service."
+    },
+    {
+      "file": "CONTRIBUTING.md",
+      "slug": "contributing",
+      "section": "Development",
+      "order": 76,
+      "description": "Choose focused checks, update the owning guide and prepare a reviewable change."
+    },
+    {
+      "file": "docs/development/testing.md",
+      "slug": "development/testing",
+      "section": "Development",
+      "order": 77,
+      "description": "Run workspace tests and configure optional Suite, Sentinel and native integration fixtures."
+    },
+    {
+      "file": "docs/development/packaging.md",
+      "slug": "development/packaging",
+      "section": "Development",
+      "order": 78,
+      "description": "Build and verify the independent Linux product and prepare its Suite handoff."
+    },
+    {
+      "file": "workflow/RUNNER.md",
+      "slug": "development/runner-build",
+      "section": "Development",
+      "order": 79,
+      "description": "Prepare pinned platform sources, verify a combined archive and test an installed Runner."
+    },
+    {
+      "file": "workflow/RUNNER_UPGRADE.md",
+      "slug": "development/runner-upgrade",
+      "section": "Development",
+      "order": 80,
+      "description": "Move a quiesced Runner home to a compatible release and rehearse recovery on a copy."
+    },
+    {
+      "file": "docs/publication.md",
+      "slug": "development/publication",
+      "section": "Development",
+      "order": 81,
+      "description": "Add guides and examples to the manifest, preview changes and import a committed revision."
+    },
+    {
+      "file": "docs/examples/runner.md",
+      "slug": "runner",
+      "section": "Workflow examples",
+      "order": 82,
+      "collection": "examples",
+      "description": "Start a temporary service, retrieve a verifier result and replay the submission without creating a duplicate job."
+    },
+    {
+      "file": "workflow/ir/examples/branching/README.md",
+      "slug": "branching",
+      "section": "Workflow examples",
+      "order": 83,
+      "collection": "examples",
+      "description": "Run both arms of a conditional document review with the built-in verifier."
+    },
+    {
+      "file": "workflow/ir/examples/python/README.md",
+      "slug": "python",
+      "section": "Workflow examples",
+      "order": 84,
+      "collection": "examples",
+      "description": "Compile a two-turn Python workflow to IR and compare it with the hand-authored document."
+    },
+    {
+      "file": "workflow/ir/examples/real-agent/README.md",
+      "slug": "real-agent",
+      "section": "Workflow examples",
+      "order": 85,
+      "collection": "examples",
+      "description": "Run a two-turn workflow with an authenticated managed agent and inspect its readiness observations."
+    }
+  ]
+}

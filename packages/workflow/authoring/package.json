@@ -1,0 +1,26 @@
+{
+  "name": "@conductor/workflow-authoring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./local": "./dist/local.js"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/*.map",
+    "examples/*.mjs"
+  ],
+  "scripts": {
+    "docs": "typedoc --treatWarningsAsErrors --out dist/docs src/index.ts src/local.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typedoc": "0.28.20"
+  }
+}

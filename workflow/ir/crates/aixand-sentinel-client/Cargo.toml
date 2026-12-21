@@ -1,0 +1,17 @@
+[package]
+name = "aixand-sentinel-client"
+description = "Bounded HTTP transport for local Sentinel clients"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "native-tls-no-alpn"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+
+[lints]
+workspace = true

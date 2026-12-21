@@ -1,0 +1,29 @@
+{
+  "name": "@conductor/operation-management",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./dist/index.js",
+    "./local": "./dist/local.js",
+    "./cross-scope": "./dist/cross-scope-metadata.js",
+    "./automation-source": "./dist/automation-source.js"
+  },
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@conductor/automation": "workspace:*",
+    "@conductor/operations": "workspace:*",
+    "@conductor/conversation": "workspace:*",
+    "@conductor/delegation": "workspace:*",
+    "@conductor/manager-suite": "workspace:*",
+    "@conductor/supervision": "workspace:*",
+    "@conductor/work": "workspace:*",
+    "@conductor/workflows": "workspace:*",
+    "@conductor/workflow-definitions": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13"
+  }
+}

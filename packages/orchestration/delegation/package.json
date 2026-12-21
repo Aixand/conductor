@@ -1,0 +1,17 @@
+{
+  "name": "@conductor/delegation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./commands": "./dist/commands.js"
+  },
+  "types": "./dist/index.d.ts",
+  "dependencies": {
+    "@conductor/conversation": "workspace:*",
+    "@conductor/manager-suite": "workspace:*",
+    "@conductor/operations": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
