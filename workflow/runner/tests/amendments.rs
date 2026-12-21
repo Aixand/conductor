@@ -1,3 +1,5 @@
+mod support;
+
 use aixand_ir::{CatalogRegistry, Named, Value, parse_catalog};
 use aixand_ir_runner::{
     Binding, BindingRegistry, Cleanup, CleanupPolicy, Failure, InvocationContext,
@@ -20,7 +22,7 @@ struct ResourceBinding {
 
 #[tokio::test]
 async fn conditional_control_rejects_a_stale_generation_without_runner_policy() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let runner = service(
         dir.path(),
         Arc::new(Semaphore::new(0)),
@@ -84,7 +86,7 @@ async fn conditional_control_rejects_a_stale_generation_without_runner_policy() 
 
 #[tokio::test]
 async fn keyed_controls_keep_the_original_outcome_after_later_mutations_and_reopen() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let runner = service(
         dir.path(),
         Arc::new(Semaphore::new(0)),
@@ -262,7 +264,7 @@ impl Binding for ResourceBinding {
 
 #[tokio::test]
 async fn amendments_keep_opaque_resources_live_until_all_new_work_finishes() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let closed = Arc::new(AtomicBool::new(false));
@@ -415,7 +417,7 @@ async fn result(service: &Service, id: &str) -> Json {
 
 #[tokio::test]
 async fn revises_pending_work_preserves_started_work_and_original_submission_identity() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let service = service(dir.path(), entered.clone(), release.clone());
@@ -474,7 +476,7 @@ async fn revises_pending_work_preserves_started_work_and_original_submission_ide
 
 #[tokio::test]
 async fn hold_keeps_a_finished_run_open_for_append_and_finalization_rejects_late_edits() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let service = service(dir.path(), entered.clone(), release.clone());
@@ -564,7 +566,7 @@ fn child() -> Submission {
 
 #[tokio::test]
 async fn continuation_registered_during_and_after_completion_passes_full_result_once() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let service = service(dir.path(), entered.clone(), release.clone());
@@ -648,7 +650,7 @@ async fn continuation_registered_during_and_after_completion_passes_full_result_
 
 #[tokio::test]
 async fn legacy_nonresumable_graph_adopts_before_dispatch_and_keeps_started_scopes_fixed() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let service = service(dir.path(), entered.clone(), release.clone());

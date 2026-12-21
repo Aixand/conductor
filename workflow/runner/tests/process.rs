@@ -1,3 +1,5 @@
+mod support;
+
 use job_runner::{
     client::Client,
     model::{Job, JobState, Request, Submission},
@@ -9,7 +11,6 @@ use std::{
     process::{Child, Command, Stdio},
     time::Duration,
 };
-use tempfile::TempDir;
 
 struct Server(Child);
 impl Drop for Server {
@@ -21,7 +22,7 @@ impl Drop for Server {
 
 #[test]
 fn required_sentinel_rejects_missing_or_partial_configuration_before_open() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let home = dir.path().join("unclaimed");
     for partial in [false, true] {
         let mut command = Command::new(env!("CARGO_BIN_EXE_runner"));
@@ -84,7 +85,7 @@ async fn binding_retries_survive_backoff_restart_and_reconcile_lost_acceptance()
         net::UnixListener,
         sync::mpsc,
     };
-    let home = TempDir::new().unwrap();
+    let home = support::home();
     let effect_socket = home.path().join("retry.sock");
     let listener = UnixListener::bind(&effect_socket).unwrap();
     let (send, mut requests) = mpsc::unbounded_channel();
@@ -353,7 +354,7 @@ async fn graph_acknowledges_only_durable_reports_and_reuses_them_after_a_crash()
     };
 
     for version in [1, 2] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let effect_socket = home.path().join("effects.sock");
         let listener = UnixListener::bind(&effect_socket).unwrap();
         let (send, mut requests) = mpsc::unbounded_channel();
@@ -483,7 +484,7 @@ async fn ready(client: &Client) {
 
 #[tokio::test]
 async fn real_process_crash_retains_uncertainty_and_never_replays_the_attempt() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let mut server = spawn(dir.path());
     let client = Client::new(dir.path());
     ready(&client).await;
@@ -567,7 +568,7 @@ async fn real_process_crash_retains_uncertainty_and_never_replays_the_attempt() 
 
 #[tokio::test]
 async fn python_client_and_cli_use_the_live_socket_protocol() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let _server = spawn(dir.path());
     let client = Client::new(dir.path());
     ready(&client).await;

@@ -1,3 +1,5 @@
+mod support;
+
 use aixand_ir::{AIXAND_CATALOG, CatalogRegistry, Named, Value, parse_catalog};
 use aixand_ir_runner::{
     Binding, BindingRegistry, Cleanup, CleanupPolicy, Failure, InvocationContext,
@@ -342,7 +344,7 @@ fn interrupted_graph(read_only: bool, fail_sibling: bool, notify: bool) -> Submi
 #[tokio::test]
 async fn only_a_dropped_mutation_holds_the_sibling_failure_notice() {
     for read_only in [false, true] {
-        let root = tempfile::tempdir().unwrap();
+        let root = support::home();
         let closed = Arc::new(AtomicBool::new(false));
         let engine = session_engine(&closed, None)
             .with_suite_socket(root.path().join("unavailable.sock"))
@@ -385,7 +387,7 @@ async fn dropped_sdk_write_survives_failure_or_cancellation_and_restart() {
     use std::time::Duration;
 
     for cancel in [false, true] {
-        let root = tempfile::tempdir().unwrap();
+        let root = support::home();
         let closed = Arc::new(AtomicBool::new(false));
         let dispatched = Arc::new(tokio::sync::Notify::new());
         let engine = Arc::new(session_engine_with_signal(
@@ -482,7 +484,7 @@ async fn unknown_sdk_write_holds_the_job_and_suppresses_failure_delivery() {
         ("unknown", JobState::Uncertain, true),
         ("known_absent", JobState::Failed, true),
     ] {
-        let root = tempfile::tempdir().unwrap();
+        let root = support::home();
         let closed = Arc::new(AtomicBool::new(false));
         let engine = session_engine(&closed, Some(certainty))
             .with_suite_socket(root.path().join("unavailable.sock"))

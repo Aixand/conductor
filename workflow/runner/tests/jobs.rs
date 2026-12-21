@@ -1,3 +1,5 @@
+mod support;
+
 use aixand_ir::{CatalogRegistry, Named, Value as IrValue, parse_catalog};
 use aixand_ir_runner::{
     Binding, BindingRegistry, Cleanup, CleanupPolicy, Failure, InvocationContext,
@@ -64,7 +66,7 @@ fn service(dir: &TempDir) -> Arc<Service> {
 
 #[tokio::test]
 async fn submission_replays_conflicts_and_validation_precede_queueing() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     let first = submit(&service, verifier("one")).await;
     let replay = service
@@ -126,7 +128,7 @@ async fn submission_replays_conflicts_and_validation_precede_queueing() {
 
 #[tokio::test]
 async fn sealing_a_rejected_key_preserves_accepted_jobs() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     let kept = submit(&service, verifier("accepted")).await;
     for (key, sealed) in [("accepted", false), ("rejected", true), ("rejected", true)] {
@@ -153,7 +155,7 @@ async fn sealing_a_rejected_key_preserves_accepted_jobs() {
 
 #[tokio::test]
 async fn concurrent_submissions_deduplicate_atomically() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     let mut tasks = tokio::task::JoinSet::new();
     for _ in 0..12 {
@@ -193,7 +195,7 @@ async fn cancellation_by_key_blocks_late_acceptance_and_survives_restart() {
             self.inner.execute(submission, observer, cancellation).await
         }
     }
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let entered = Arc::new(Semaphore::new(0));
     let release = Arc::new(Semaphore::new(0));
     let original = Service::open(
@@ -265,7 +267,7 @@ async fn cancellation_by_key_blocks_late_acceptance_and_survives_restart() {
 
 #[tokio::test]
 async fn cancelled_queued_job_has_no_attempt_and_cancellation_is_idempotent() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     let job = submit(&service, verifier("queued")).await;
     for _ in 0..2 {
@@ -290,7 +292,7 @@ async fn cancelled_queued_job_has_no_attempt_and_cancellation_is_idempotent() {
 
 #[tokio::test]
 async fn queued_work_survives_restart_and_application_failure_is_a_result() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let initial = service(&dir);
     let mut request = verifier("invalid-document");
     request.inputs["body"] = json!("missing the required term");
@@ -412,7 +414,7 @@ fn slow(key: &str) -> Submission {
 
 #[tokio::test]
 async fn single_worker_runs_real_ir_bindings_and_cancels_an_active_attempt() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let (engine, mut starts, permits) = controlled(false, "1");
     let service = Service::open(dir.path(), engine).unwrap();
     let first = submit(&service, slow("first")).await;
@@ -451,7 +453,7 @@ async fn single_worker_runs_real_ir_bindings_and_cancels_an_active_attempt() {
 
 #[tokio::test]
 async fn graceful_shutdown_cancels_and_retains_pending_work() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let (engine, mut starts, _) = controlled(false, "1");
     let service = Service::open(dir.path(), engine).unwrap();
     let first = submit(&service, slow("first")).await;
@@ -470,7 +472,7 @@ async fn graceful_shutdown_cancels_and_retains_pending_work() {
 
 #[tokio::test]
 async fn worker_pool_bounds_concurrency_and_cancels_only_the_selected_job() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let (engine, mut starts, permits) = controlled(false, "pool-1");
     let service = Service::open_with_workers(dir.path(), engine, 2).unwrap();
     let first = submit(&service, slow("first")).await;
@@ -501,7 +503,7 @@ async fn worker_pool_bounds_concurrency_and_cancels_only_the_selected_job() {
 
 #[tokio::test]
 async fn pool_shutdown_joins_every_active_attempt_and_retains_the_queue() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let (engine, mut starts, _) = controlled(false, "pool-1");
     assert!(Service::open_with_workers(dir.path(), engine.clone(), 0).is_err());
     let service = Service::open_with_workers(dir.path(), engine, 2).unwrap();
@@ -527,7 +529,7 @@ async fn pool_shutdown_joins_every_active_attempt_and_retains_the_queue() {
 
 #[tokio::test]
 async fn cleanup_failure_is_uncertain_and_runtime_changes_block_queued_work() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let (engine, mut starts, permits) = controlled(true, "1");
     let service = Service::open(dir.path(), engine).unwrap();
     let job = submit(&service, slow("cleanup")).await;
@@ -566,7 +568,7 @@ async fn ownership_socket_protocol_and_unknown_jobs_are_explicit() {
         io::{AsyncReadExt, AsyncWriteExt},
         net::UnixStream,
     };
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     assert!(Service::open(dir.path(), Arc::new(IrEngine::verifier().unwrap())).is_err());
     let stop = CancellationToken::new();
@@ -613,7 +615,7 @@ async fn ownership_socket_protocol_and_unknown_jobs_are_explicit() {
 
 #[tokio::test]
 async fn agent_context_validation_and_identity_precede_queueing() {
-    let dir = TempDir::new().unwrap();
+    let dir = support::home();
     let service = service(&dir);
     for context in [
         json!({"metadata":{"nested":{}}}),

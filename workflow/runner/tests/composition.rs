@@ -1,3 +1,5 @@
+mod support;
+
 use async_trait::async_trait;
 use job_runner::{
     JobState, Request, Service, Submission,
@@ -7,7 +9,6 @@ use job_runner::{
 };
 use serde_json::{Value, json};
 use std::{path::Path, sync::Arc, time::Duration};
-use tempfile::TempDir;
 use tokio::{sync::Semaphore, task::JoinHandle};
 use tokio_util::sync::CancellationToken;
 
@@ -255,7 +256,7 @@ async fn item(service: &Service, parent: &str, index: u64, expected: JobState) -
 
 #[tokio::test]
 async fn collection_reuses_settled_items_and_reserved_keys_after_restart() {
-    let home = TempDir::new().unwrap();
+    let home = support::home();
     let graph = iteration_graph(json!(["z", "a", "z"]), 5, 1);
     let gate = Controlled::new(GateAt::ItemAdmission(1), None);
     let first = Running::spawn(home.path(), gate.clone());
@@ -288,7 +289,7 @@ async fn collection_reuses_settled_items_and_reserved_keys_after_restart() {
 
 #[tokio::test]
 async fn collection_publishes_in_source_order_despite_parallel_completion() {
-    let home = TempDir::new().unwrap();
+    let home = support::home();
     let gate = Controlled::new(GateAt::ItemExecution(0), None);
     let runner = Running::with_workers(home.path(), gate.clone(), 2);
     let graph = iteration_graph(json!(["first", "second", "third"]), 3, 2);
@@ -316,7 +317,7 @@ async fn collection_failure_waits_for_admitted_siblings_and_stops_further_admiss
             "subworkflow_uncertain",
         ),
     ] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let gate = Controlled::with_failure(GateAt::ItemExecution(0), Some(failure), Some(1));
         let runner = Running::with_workers(home.path(), gate.clone(), 2);
         let graph = iteration_graph(json!(["working", "failure", "never admitted"]), 5, 2);
@@ -354,7 +355,7 @@ async fn collection_validates_every_item_before_admission_and_publishes_empty_ar
             json!("composition_iteration"),
         ),
     ] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let runner = Running::spawn(home.path(), Controlled::new(GateAt::None, None));
         let accepted = submit(&runner.service, iteration_graph(items, bound, 1), "bound").await;
         let parent = accepted["job"]["id"].as_str().unwrap();
@@ -405,7 +406,7 @@ fn answer(parent: &str, wait: &Value, responder: &str, decision: Decision) -> Re
 
 #[tokio::test]
 async fn nested_human_wait_resumes_after_restart_and_replays_the_authorized_response() {
-    let home = TempDir::new().unwrap();
+    let home = support::home();
     let mut snapshot = graph(true);
     snapshot["schema"] = json!("aixand.workflow-composition-prepared/v3");
     snapshot["definitions"][1]["calls"][0]["humanWait"] = json!({
@@ -477,7 +478,7 @@ async fn rejection_expiry_and_cancellation_block_approval_and_child_admission() 
         ),
         ("cancel", "cancelled", JobState::Cancelled, Value::Null),
     ] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let mut graph = graph(false);
         graph["schema"] = json!("aixand.workflow-composition-prepared/v3");
         graph["definitions"][1]["calls"][0]["humanWait"] = json!({
@@ -570,7 +571,7 @@ async fn state(service: &Service, id: &str, expected: JobState) -> Value {
 
 #[tokio::test]
 async fn restart_before_and_after_admission_reuses_child_jobs_and_releases_the_only_worker() {
-    let home = TempDir::new().unwrap();
+    let home = support::home();
     let graph = graph(true);
     let gate = Controlled::new(GateAt::Admission("child"), None);
     let first = Running::spawn(home.path(), gate.clone());
@@ -630,7 +631,7 @@ async fn restart_before_and_after_admission_reuses_child_jobs_and_releases_the_o
 #[tokio::test]
 async fn cancellation_serializes_with_child_admission_and_waits_for_the_admitted_child() {
     for gate_at in [GateAt::Admission("child"), GateAt::Execution("child")] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let gate = Controlled::new(gate_at, None);
         let runner = Running::spawn(home.path(), gate.clone());
         let accepted = submit(&runner.service, graph(false), "cancel-parent").await;
@@ -684,7 +685,7 @@ async fn invalid_mappings_and_child_outcomes_block_later_calls() {
             "subworkflow_uncertain",
         ),
     ] {
-        let home = TempDir::new().unwrap();
+        let home = support::home();
         let runner = Running::spawn(home.path(), Controlled::new(GateAt::None, failure));
         let mut graph = graph(true);
         if failure.is_none() {
