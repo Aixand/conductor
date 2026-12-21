@@ -55,12 +55,35 @@ The [example](../../../examples/submit.py) uses [verifier workflow](../../../exa
 
 | Current boundary | Verification implication |
 | --- | --- |
-| Four Python mock tests cover explicit home/key framing, structured errors, truncation and request oversize | No dedicated Python tests for every wrapper, home precedence, nonfinite numbers, malformed success shapes, response boundary or follow loop |
+| Python mock tests cover home/key framing, control receipts, structured errors, truncation and request oversize | No dedicated Python tests for every wrapper, home precedence, nonfinite numbers, malformed success shapes, response boundary or follow loop |
 | No persistent transport or automatic reconnect | Caller recovery policy and cursor persistence need their own application tests |
 | No type models or full response-schema validation | Preserve realistic malformed-peer tests when strengthening validation |
 | Shared local-runtime owns Windows descriptor/ACL behavior | Linux mock tests cannot establish Windows correctness |
 | Native reconciliation and edit support depend on engine/state | Method presence is insufficient evidence of availability |
 | Data-only verifier and fixture tests avoid live effects | Provider readiness and actual remote cleanup require separate qualification |
+
+## Publish the Python client
+
+The [Runner client workflow](https://github.com/Aixand/conductor/actions/workflows/registry-release.yml)
+publishes `aixand-suite-runner-client` from this repository. It keeps the
+existing distribution and import names so installed applications can upgrade.
+A manual run builds the source distribution and tests its wheel without uploading
+to PyPI.
+
+1. Update the Python version in `python/pyproject.toml` and the test dependency
+   in `tools/pyproject.toml`. Refresh the lockfile in `tools` with `uv lock`.
+2. Check the installed package and confirm that every new client operation is
+   supported by the intended Runner service.
+3. After the checks pass on `main`, push the matching component tag. For
+   example, Python version `0.1.0a3` uses `runner-client/v0.1.0-alpha.3`.
+4. Verify the wheel and source distribution on
+   [PyPI](https://pypi.org/project/aixand-suite-runner-client/) and install
+   that exact version in a fresh environment.
+
+The GitHub environment `pypi-aixand-suite-runner-client` accepts only
+`runner-client/v*` tags. PyPI must trust `Aixand/conductor`, workflow
+`registry-release.yml`, and that environment. Only the publishing job requests
+an identity token. Native CLI releases use a separate tag.
 
 ## Source submission example
 

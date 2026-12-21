@@ -1,0 +1,87 @@
+name: Runner client package
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['runner-client/v*']
+    branches: [main]
+    paths:
+      - .github/workflows/registry-release.yml
+      - workflow/runner/python/**
+      - workflow/runner/tests/python/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runner-client-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12.10'
+      - uses: astral-sh/setup-uv@eb1897b8dc4b5d5bfe39a428a8f2304605e0983c
+        with:
+          version: '0.12.7'
+      - name: Check package identity and release tag
+        run: |
+          python - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('workflow/runner/python/pyproject.toml').read_text())['project']
+          if project['name'] != 'aixand-suite-runner-client':
+              raise SystemExit('Unexpected PyPI project')
+          version = project['version']
+          match = re.fullmatch(r'(\d+\.\d+\.\d+)(?:(a|b|rc)(\d+))?', version)
+          if not match:
+              raise SystemExit('Use a release version or a numbered Python prerelease')
+          base, stage, number = match.groups()
+          suffix = '-' + {'a': 'alpha', 'b': 'beta', 'rc': 'rc'}[stage] + '.' + number if stage else ''
+          tag = 'runner-client/v' + base + suffix
+          if os.environ['GITHUB_REF_TYPE'] == 'tag' and os.environ['GITHUB_REF_NAME'] != tag:
+              raise SystemExit('Expected tag ' + tag)
+          PY
+      - name: Build the source distribution and a wheel from it
+        run: uv build --no-sources --out-dir dist workflow/runner/python
+      - name: Test the installed wheel on supported Python versions
+        run: |
+          set -euo pipefail
+          for version in 3.11 3.12 3.13 3.14; do
+            envdir="$RUNNER_TEMP/client-$version"
+            uv venv --python "$version" "$envdir"
+            python="$envdir/bin/python"
+            uv pip install --python "$python" dist/*.whl
+            uv pip check --python "$python"
+            "$python" -I -m unittest discover -s workflow/runner/tests/python -v
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: runner-client
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/runner-client/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi-aixand-suite-runner-client
+      url: https://pypi.org/project/aixand-suite-runner-client/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: runner-client
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

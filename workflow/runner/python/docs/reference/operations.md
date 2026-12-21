@@ -24,6 +24,8 @@ All methods below call the same synchronous request path. Parameters not describ
 | `cancel(job_id)` | `cancel`, id | Updated Job; cancellation request is not rollback |
 | `cancel_key(key)` | `cancel_key`, key | Job or null; prevents late admission under that key |
 | `resume(job_id)` | `resume`, id | Job after supported reconciliation admission |
+| `control_job(control)` | `job_control`, control | Receipt for a hold, release, cancel or resume request |
+| `control_receipt(control)` | `job_control_receipt`, control | Saved receipt or `None` if no receipt exists |
 | `plan(job_id)` | `plan`, id | Plan snapshot |
 | `amend(job_id, workflow, *, key, expected_revision, authoring=None)` | `amend`, id, key, expected_revision, workflow, authoring | Amendment receipt from Runner |
 | `hold(job_id)` | `hold`, id | Held plan snapshot |
@@ -32,6 +34,12 @@ All methods below call the same synchronous request path. Parameters not describ
 | `continue_with(job_id, target, *, key, input_map=None)` | `continue`, id, key, target, input_map | Continuation record; input_map defaults to `{}` |
 | `continuations(job_id)` | `continuations`, id | `data.continuations` array only |
 | `cancel_continuation(continuation_id)` | `cancel_continuation`, id | Continuation record |
+
+Runner advertises version 1 of these receipt operations in
+`health()["capabilities"]["job_control_receipts"]`. Include `job_id`,
+`submission_key`, a unique `operation_id` and `action` in the control object.
+Keep that object unchanged when checking the receipt or retrying a request.
+Check the receipt’s `error` and `applied` fields before assuming the job changed.
 
 `target` is a complete submission object, including its own key, workflow, inputs and metadata contract; it is not just a workflow. Runner validates then replaces its admission key with a deterministic continuation identity. The registration key and parent ID identify the continuation.
 

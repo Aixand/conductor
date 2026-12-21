@@ -5,12 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aixand-suite-runner-client"
 version = "0.1.0a3"
-description = "Standard-library Python client for the local Aixand job runner"
+description = "Python client for the local Aixand Runner service"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["aixand-lib-local-runtime>=0.1.0b0,<0.2"]
+
+[project.urls]
+Repository = "https://github.com/Aixand/conductor"
+Documentation = "https://github.com/Aixand/conductor/tree/main/workflow/runner/python"
+Issues = "https://github.com/Aixand/conductor/issues"
 
 [tool.setuptools]
 py-modules = ["runner_client"]

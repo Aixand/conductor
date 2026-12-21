@@ -41,6 +41,26 @@ class ClientTests(unittest.TestCase):
             str(Path("/explicit/state/runner.sock")), timeout=2
         )
 
+    def test_job_controls_and_receipt_lookup_use_the_same_identity(self):
+        control = {
+            "job_id": "job-1",
+            "submission_key": "submitted",
+            "operation_id": "hold-1",
+            "action": "hold",
+        }
+        client = Client("/explicit/state")
+        for method, op, result in [
+            (client.control_receipt, "job_control_receipt", None),
+            (client.control_job, "job_control", {"applied": True}),
+            (client.control_receipt, "job_control_receipt", {"applied": True}),
+        ]:
+            with self.subTest(op=op, result=result):
+                reply = json.dumps({"ok": True, "data": result}).encode() + b"\n"
+                wire = Connection(reply)
+                with patch("runner_client.connect_local", return_value=wire):
+                    self.assertEqual(method(control), result)
+                self.assertEqual(json.loads(wire.sent), {"op": op, "control": control})
+
     def test_protocol_error_preserves_code_and_details(self):
         wire = Connection(
             b'{"ok":false,"error":{"code":"conflict","message":"changed","details":{"revision":2}}}\n'
