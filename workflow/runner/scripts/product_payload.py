@@ -94,7 +94,7 @@ def resources(output, target):
         "target": target,
         "native_features": [],
         "embedded_python_sdk": False,
-        "python_client": "aixand-suite-runner-client",
+        "python_client": "aixand-conductor",
         "service_dependencies": [],
         "effect_host": "explicit compatible host",
         "license_packages": len(inventory["packages"]),

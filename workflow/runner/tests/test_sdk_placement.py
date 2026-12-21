@@ -194,7 +194,7 @@ def digest(value):
 class EmbeddedPlacementTests(unittest.TestCase):
     def test_sdk_checks_the_resolved_workspace_and_environment_at_launch(self):
         from agent_manager import Manager
-        import runner_client
+        import aixand_conductor as runner_client
         from sentinel import Sentinel
         from sentinel.api import SentinelHTTPServer
 

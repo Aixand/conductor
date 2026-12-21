@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from runner_client import Client
+from aixand_conductor import Client
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--home")

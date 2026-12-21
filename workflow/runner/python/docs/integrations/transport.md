@@ -46,4 +46,4 @@ Windows is not a named-pipe or public HTTP transport. The shared runtime reads t
 
 Runner separately bounds reading a request and writing a response to five seconds each. These service limits do not cancel admitted work when a caller disappears. See [recovery](../lifecycles/recovery.md).
 
-Source: [constructor and request](../../runner_client.py), [dependency range](../../pyproject.toml), [service framing](../../../src/service.rs).
+Source: [constructor and request](../../aixand_conductor.py), [dependency range](../../pyproject.toml), [service framing](../../../src/service.rs).

@@ -29,7 +29,7 @@ path = "python"
 manifest = "pyproject.toml"
 python = "3.12.14"
 build = [["{python}", "-B", "{root}/scripts/product_payload.py", "sdk", "--output", "{output}", "--target", "{target}"]]
-verification = [["{python}", "-I", "-c", "from runner_client import Client; import aixand_filesystem, aixand_local_runtime; assert Client.__module__ == 'runner_client'"]]
+verification = [["{python}", "-I", "-c", "from aixand_conductor import Client; import aixand_filesystem, aixand_local_runtime; assert Client.__module__ == 'aixand_conductor'"]]
 
 [components.resources]
 adapter = "payload"

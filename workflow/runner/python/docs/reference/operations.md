@@ -45,4 +45,4 @@ Check the receipt’s `error` and `applied` fields before assuming the job chang
 
 `request(op, **fields)` also exposes protocol operations without wrappers. Runner has `runs` with offset/limit, but Python has no `runs()` convenience method. Unknown operations/fields are service errors, not a client extension registry.
 
-Source: [all wrappers](../../runner_client.py), [tagged request enum](../../../src/model.rs), [dispatch and return shapes](../../../src/service.rs), [plan receipts](../../../src/plans.rs). Continue with [plan lifecycle](../lifecycles/plans.md).
+Source: [all wrappers](../../aixand_conductor.py), [tagged request enum](../../../src/model.rs), [dispatch and return shapes](../../../src/service.rs), [plan receipts](../../../src/plans.rs). Continue with [plan lifecycle](../lifecycles/plans.md).

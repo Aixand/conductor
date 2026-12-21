@@ -1,12 +1,12 @@
 # Development and verification boundaries
 
-Start with the entire [single-file client](../../runner_client.py), then read [protocol models](../../../src/model.rs) and [service dispatch](../../../src/service.rs) for the affected operation. Review [transport](../integrations/transport.md) before changing framing or endpoint behavior. There is no generated schema or separate client model module to update.
+Start with the entire [single-file client](../../aixand_conductor.py), then read [protocol models](../../../src/model.rs) and [service dispatch](../../../src/service.rs) for the affected operation. Review [transport](../integrations/transport.md) before changing framing or endpoint behavior. There is no generated schema or separate client model module to update.
 
 ## Source and test map
 
 | Concern | Implementation | Verification source |
 | --- | --- | --- |
-| Home, request framing, wrapper fields, exceptions | [runner_client.py](../../runner_client.py) | [Python client tests](../../../tests/python/test_client.py) |
+| Home, request framing, wrapper fields, exceptions | [aixand_conductor.py](../../aixand_conductor.py) | [Python client tests](../../../tests/python/test_client.py) |
 | Admission key/digest, cancellation fence, event paging | [store.rs](../../../src/store.rs), [model.rs](../../../src/model.rs) | [jobs.rs](../../../tests/jobs.rs) |
 | Actual IPC and process restart | [service.rs](../../../src/service.rs), [transport.rs](../../../src/transport.rs) | [process.rs](../../../tests/process.rs) |
 | Plan admission, amendments and child registration | [plans.rs](../../../src/plans.rs) | [amendments.rs](../../../tests/amendments.rs) |
@@ -65,8 +65,8 @@ The [example](../../../examples/submit.py) uses [verifier workflow](../../../exa
 ## Publish the Python client
 
 The [Runner client workflow](https://github.com/Aixand/conductor/actions/workflows/registry-release.yml)
-publishes `aixand-suite-runner-client` from this repository. It keeps the
-existing distribution and import names so installed applications can upgrade.
+publishes `aixand-conductor` from this repository. The import name is
+`aixand_conductor` so the Suite client can stay installed alongside it.
 A manual run builds the source distribution and tests its wheel without uploading
 to PyPI.
 
@@ -77,7 +77,7 @@ to PyPI.
 3. After the checks pass on `main`, push the matching component tag. For
    example, Python version `0.1.0a3` uses `runner-client/v0.1.0-alpha.3`.
 4. Verify the wheel and source distribution on
-   [PyPI](https://pypi.org/project/aixand-suite-runner-client/) and install
+   [PyPI](https://pypi.org/project/aixand-conductor/) and install
    that exact version in a fresh environment.
 
 The GitHub environment `pypi-aixand-suite-runner-client` accepts only
@@ -89,7 +89,7 @@ an identity token. Native CLI releases use a separate tag.
 
 The client uses the shared local-runtime IPC library, without agent or IR
 dependencies. With Python 3.11+, install the published client using
-`python -m pip install aixand-suite-runner-client`. For source development from
+`python -m pip install --pre aixand-conductor`. For source development from
 `workflow/runner`, install `python -m pip install ./python`, or use the checkout
 with its declared dependencies installed:
 
@@ -100,7 +100,7 @@ PYTHONPATH=python python examples/submit.py --home .runner
 ```python
 import json
 from pathlib import Path
-from runner_client import Client
+from aixand_conductor import Client
 
 client = Client(".runner")
 accepted = client.submit(

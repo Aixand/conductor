@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from runner_client import Client, RunnerError
+from aixand_conductor import Client, RunnerError
 
 
 class Connection:
@@ -31,7 +31,7 @@ class ClientTests(unittest.TestCase):
         wire = Connection(
             b'{"ok":true,"data":{"job":{"id":"saved"},"replayed":true}}\n'
         )
-        with patch("runner_client.connect_local", return_value=wire) as connect:
+        with patch("aixand_conductor.connect_local", return_value=wire) as connect:
             result = Client(Path("/explicit/state"), timeout=2).submit(
                 {"name": "pure"}, {}, key="accepted", metadata={"application": "test"}
             )
@@ -57,7 +57,7 @@ class ClientTests(unittest.TestCase):
             with self.subTest(op=op, result=result):
                 reply = json.dumps({"ok": True, "data": result}).encode() + b"\n"
                 wire = Connection(reply)
-                with patch("runner_client.connect_local", return_value=wire):
+                with patch("aixand_conductor.connect_local", return_value=wire):
                     self.assertEqual(method(control), result)
                 self.assertEqual(json.loads(wire.sent), {"op": op, "control": control})
 
@@ -65,7 +65,7 @@ class ClientTests(unittest.TestCase):
         wire = Connection(
             b'{"ok":false,"error":{"code":"conflict","message":"changed","details":{"revision":2}}}\n'
         )
-        with patch("runner_client.connect_local", return_value=wire):
+        with patch("aixand_conductor.connect_local", return_value=wire):
             with self.assertRaises(RunnerError) as caught:
                 Client("/explicit/state").health()
         self.assertEqual(caught.exception.code, "conflict")
@@ -73,13 +73,13 @@ class ClientTests(unittest.TestCase):
 
     def test_truncated_response_is_rejected(self):
         with patch(
-            "runner_client.connect_local", return_value=Connection(b'{"ok":true}')
+            "aixand_conductor.connect_local", return_value=Connection(b'{"ok":true}')
         ):
             with self.assertRaisesRegex(ValueError, "Invalid or oversized"):
                 Client("/explicit/state").health()
 
     def test_oversized_request_is_rejected_before_connect(self):
-        with patch("runner_client.connect_local") as connect:
+        with patch("aixand_conductor.connect_local") as connect:
             with self.assertRaisesRegex(ValueError, "4 MiB"):
                 Client("/explicit/state").submit(
                     {}, {"body": "x" * (4 * 1024 * 1024)}, key="large"

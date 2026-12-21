@@ -1,7 +1,7 @@
 # Runner installation
 
 Runner is an independent native product: `runner` plus the
-`aixand-suite-runner-client` Python client. The client uses the `aixand-lib-local-runtime`
+`aixand-conductor` Python client. The client uses the `aixand-lib-local-runtime`
 library for local IPC. Installing Runner does not install other Aixand CLIs,
 start a service, register login tasks, or change PATH.
 

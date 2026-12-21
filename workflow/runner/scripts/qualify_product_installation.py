@@ -55,7 +55,7 @@ def upgrade_fixture(artifact, base):
 
 DUAL_SERVICE_CHECK = r"""
 import json, os, signal, subprocess, sys, time
-from runner_client import Client
+from aixand_conductor import Client
 processes = []
 try:
     pairs = [(sys.argv[1], sys.argv[2]), (sys.argv[3], sys.argv[4])]

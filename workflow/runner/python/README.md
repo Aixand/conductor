@@ -1,9 +1,9 @@
-# Aixand Runner Client
+# Aixand Conductor for Python
 
-Python client for the local Aixand Runner protocol. Install
-`aixand-suite-runner-client` and import `runner_client`. It connects through the
-shared local-runtime IPC library; it does not install or start Runner, launch
-agents by itself, or expose a remote HTTP API.
+`aixand-conductor` is the Python client for the local Aixand Runner service.
+It connects through the shared local-runtime IPC library. Install the native
+[Conductor CLI](https://github.com/Aixand/conductor/blob/main/docs/getting-started/installation.md)
+and Runner service separately if you need them.
 
 ## When to use this client
 
@@ -14,11 +14,15 @@ use [IR](https://github.com/Aixand/conductor/blob/main/workflow/ir/README.md). R
 
 ## Installation
 
-In your application's Python 3.11+ environment:
+Use a Python 3.11 or newer environment.
 
 ```sh
-python -m pip install --pre aixand-suite-runner-client
+python -m pip install --pre aixand-conductor
 ```
+
+If you previously used `aixand-suite-runner-client`, change
+`from runner_client import Client` to `from aixand_conductor import Client`.
+Both packages can coexist during migration.
 
 Install the [native Runner service](https://github.com/Aixand/conductor/blob/main/workflow/runner/README.md#installation) separately. The
 client and service must use the same local state home and an OS identity allowed
@@ -48,7 +52,7 @@ For an existing service, use its absolute home rather than creating the demo
 service. A minimal connection check is:
 
 ```python
-from runner_client import Client
+from aixand_conductor import Client
 
 client = Client(home="/absolute/path/to/runner-home")
 print(client.health())
@@ -79,7 +83,7 @@ shutdown. Closing a Python client request does not stop the service or its jobs.
 - [Runner installation and lifecycle](https://github.com/Aixand/conductor/blob/main/workflow/runner/docs/installation.md)
 - [Local protocol and limits](https://github.com/Aixand/conductor/blob/main/workflow/runner/README.md#local-protocol-and-storage)
 - [Workflow amendments and continuations](https://github.com/Aixand/conductor/blob/main/workflow/runner/README.md#editing-and-chaining-runs)
-- [Client implementation](https://github.com/Aixand/conductor/blob/main/workflow/runner/python/runner_client.py) and [package metadata](https://github.com/Aixand/conductor/blob/main/workflow/runner/python/pyproject.toml)
+- [Client implementation](https://github.com/Aixand/conductor/blob/main/workflow/runner/python/aixand_conductor.py) and [package metadata](https://github.com/Aixand/conductor/blob/main/workflow/runner/python/pyproject.toml)
 
 [Conductor](https://github.com/Aixand/conductor/blob/main/README.md) · [Client license](https://github.com/Aixand/conductor/blob/main/workflow/runner/python/LICENSE)
 

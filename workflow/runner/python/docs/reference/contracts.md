@@ -39,4 +39,4 @@ Keep secret runtime configuration outside submissions: Runner retains inputs and
 
 Timestamps are Unix milliseconds. Sequences are cursors; job sequence and event sequence have separate uses. Optional values decode as `None` when represented by JSON null. A successful `result()` request can report a failed or uncertain job without raising `RunnerError`.
 
-Source: [Python framing](../../runner_client.py), [Rust models and limits](../../../src/model.rs), [service envelopes](../../../src/service.rs), [error shape](../../../src/error.rs).
+Source: [Python framing](../../aixand_conductor.py), [Rust models and limits](../../../src/model.rs), [service envelopes](../../../src/service.rs), [error shape](../../../src/error.rs).

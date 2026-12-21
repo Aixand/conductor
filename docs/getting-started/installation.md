@@ -40,6 +40,22 @@ new private prefix with `--scope private --owner demo --prefix /absolute/path`.
 Private installs leave PATH unchanged. Run the command from the prefix's
 `bin` directory.
 
+## Install the Python client
+
+Install the [Python package](https://pypi.org/project/aixand-conductor/)
+in your application's Python 3.11 or newer environment.
+
+```sh
+python -m pip install "aixand-conductor==0.1.0a3"
+python -c "from aixand_conductor import Client"
+```
+
+The import check works without a service. To submit a job, start
+[Runner](../../workflow/runner/docs/installation.md) and follow the
+[client example](../../workflow/runner/python/README.md#submit-your-first-job).
+The older Suite client uses the separate `runner_client` module. You can
+keep both installed while moving your application to `aixand_conductor`.
+
 ## Build from source
 
 Choose the tools for the part of Conductor you want to run. The TypeScript

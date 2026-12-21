@@ -17,14 +17,14 @@ import uuid
 
 import aixand_filesystem
 import aixand_local_runtime
-import runner_client
-from runner_client import Client
+import aixand_conductor
+from aixand_conductor import Client
 
 
 def exercise(binary, payload, state, *, inspect=False):
     aixand_filesystem.private_directory(state)
     site = Path(sysconfig.get_path("purelib")).resolve()
-    for module in (aixand_filesystem, aixand_local_runtime, runner_client):
+    for module in (aixand_filesystem, aixand_local_runtime, aixand_conductor):
         assert Path(module.__file__).resolve().is_relative_to(site), module.__name__
     config = json.loads((payload / "share/runner/product.json").read_text())
     assert config["native_features"] == [] and not config["embedded_python_sdk"]
@@ -146,7 +146,7 @@ def exercise(binary, payload, state, *, inspect=False):
         "native_cli_and_python_client": True,
         "pure_ir_job": True,
         "service_stopped": True,
-        "client_version": importlib.metadata.version("aixand-suite-runner-client"),
+        "client_version": importlib.metadata.version("aixand-conductor"),
     }
 
 

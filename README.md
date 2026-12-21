@@ -18,6 +18,19 @@ conductor --version
 See [installation](docs/getting-started/installation.md) for Windows x86-64,
 system requirements and how to inspect the installation plan.
 
+## Install the Python client
+
+For Python 3.11 or newer, install the [Runner client](workflow/runner/python/README.md)
+from [PyPI](https://pypi.org/project/aixand-conductor/).
+
+```sh
+python -m pip install "aixand-conductor==0.1.0a3"
+```
+
+Import `Client` from `aixand_conductor` to submit jobs to a running
+[Runner service](workflow/runner/docs/installation.md). The CLI and the
+service are separate installations.
+
 ## Try it locally
 
 Use Node.js 24.15 or newer within the 24.x line and pnpm 11.24.0.

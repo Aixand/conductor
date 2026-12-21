@@ -1,6 +1,6 @@
 # Component boundary and ownership
 
-The public module exports `Client` and `RunnerError`. There are no internal source subpackages, background workers, client database, asynchronous facade, workflow interpreter or agent dependency. The package is a single `py-modules = ["runner_client"]` distribution with one declared runtime dependency, `aixand-lib-local-runtime`.
+The public module exports `Client` and `RunnerError`. There are no internal source subpackages, background workers, client database, asynchronous facade, workflow interpreter or agent dependency. The package is a single `py-modules = ["aixand_conductor"]` distribution with one declared runtime dependency, `aixand-lib-local-runtime`.
 
 ```mermaid
 flowchart TD
@@ -29,4 +29,4 @@ The client speaks only to Runner. Native chat workflows, portable IR and optiona
 
 Read [Runner integration and execution reference](../../../README.md#effect-hosts-and-resource-capture) and [agent context](../../../README.md#agent-context) before changing host behavior. Changing the client package cannot establish provider readiness or live effect correctness.
 
-Source: [client](../../runner_client.py), [packaging](../../pyproject.toml), [service dispatch](../../../src/service.rs), [engine](../../../src/engine.rs), [native execution](../../../src/native.rs).
+Source: [client](../../aixand_conductor.py), [packaging](../../pyproject.toml), [service dispatch](../../../src/service.rs), [engine](../../../src/engine.rs), [native execution](../../../src/native.rs).

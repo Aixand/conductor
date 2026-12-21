@@ -5,11 +5,11 @@ requires-python = ">=3.11,<3.15"
 
 [dependency-groups]
 dev = ["ruff==0.15.7"]
-test = ["aixand-suite-runner-client==0.1.0a3", "aixand-lib-local-runtime==0.1.0b0"]
+test = ["aixand-conductor==0.1.0a3", "aixand-lib-local-runtime==0.1.0b0"]
 
 [tool.uv]
 package = false
 default-groups = ["dev", "test"]
 
 [tool.uv.sources]
-aixand-suite-runner-client = {path = "../python", editable = true}
+aixand-conductor = {path = "../python", editable = true}

@@ -44,4 +44,4 @@ The iterator does not return a result object, deduplicate consumer side effects,
 
 These are settled states for observation, not all successful outcomes. `completed` can contain application output `passed: false`. Read `result()` and validate exported outputs against the application's acceptance contract. Event kinds/data are passed through unchanged; agent-session observations can help resolve effect-owner identities but are not proof of application success.
 
-Source: [follow and events](../../runner_client.py), [event page bounds](../../../src/store.rs), [state and event models](../../../src/model.rs), [runnable observation example](../../../examples/submit.py). See [recovery](recovery.md) and [outcomes](../../../README.md#outcomes-and-restart-behavior).
+Source: [follow and events](../../aixand_conductor.py), [event page bounds](../../../src/store.rs), [state and event models](../../../src/model.rs), [runnable observation example](../../../examples/submit.py). See [recovery](recovery.md) and [outcomes](../../../README.md#outcomes-and-restart-behavior).

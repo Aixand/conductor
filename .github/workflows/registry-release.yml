@@ -36,7 +36,7 @@ jobs:
           import os, re, tomllib
           from pathlib import Path
           project = tomllib.loads(Path('workflow/runner/python/pyproject.toml').read_text())['project']
-          if project['name'] != 'aixand-suite-runner-client':
+          if project['name'] != 'aixand-conductor':
               raise SystemExit('Unexpected PyPI project')
           version = project['version']
           match = re.fullmatch(r'(\d+\.\d+\.\d+)(?:(a|b|rc)(\d+))?', version)
@@ -75,7 +75,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi-aixand-suite-runner-client
-      url: https://pypi.org/project/aixand-suite-runner-client/
+      url: https://pypi.org/project/aixand-conductor/
     permissions:
       contents: read
       id-token: write

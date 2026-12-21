@@ -3,6 +3,17 @@ revision = 3
 requires-python = ">=3.11, <3.15"
 
 [[package]]
+name = "aixand-conductor"
+version = "0.1.0a3"
+source = { editable = "../python" }
+dependencies = [
+    { name = "aixand-lib-local-runtime" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "aixand-lib-local-runtime", specifier = ">=0.1.0b0,<0.2" }]
+
+[[package]]
 name = "aixand-lib-filesystem"
 version = "0.1.0b0"
 source = { registry = "https://pypi.org/simple" }
@@ -22,17 +33,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/04/ac/d9b7f0b63dd6eb6be
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f2/d8/1d8e3b1051b2632bef1ac37d1a4f80b452dec5f36c6c8c0972298e664b32/aixand_lib_local_runtime-0.1.0b0-py3-none-any.whl", hash = "sha256:95f675b4f0a88a228d2bcd401ae434a003b90dfeec549c97c4f428aeee28b638", size = 12366, upload-time = "2026-11-11T11:06:40.413Z" },
 ]
-
-[[package]]
-name = "aixand-suite-runner-client"
-version = "0.1.0a3"
-source = { editable = "../python" }
-dependencies = [
-    { name = "aixand-lib-local-runtime" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "aixand-lib-local-runtime", specifier = ">=0.1.0b0,<0.2" }]
 
 [[package]]
 name = "ruff"
@@ -69,8 +69,8 @@ dev = [
     { name = "ruff" },
 ]
 test = [
+    { name = "aixand-conductor" },
     { name = "aixand-lib-local-runtime" },
-    { name = "aixand-suite-runner-client" },
 ]
 
 [package.metadata]
@@ -78,6 +78,6 @@ test = [
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = "==0.15.7" }]
 test = [
+    { name = "aixand-conductor", editable = "../python" },
     { name = "aixand-lib-local-runtime", specifier = "==0.1.0b0" },
-    { name = "aixand-suite-runner-client", editable = "../python" },
 ]

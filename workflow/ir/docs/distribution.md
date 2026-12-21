@@ -40,7 +40,7 @@ checksum-verified Undercurrent source adjacent to the workspace. Cargo manifests
 and lockfiles retain their existing paths and identities. Verification also runs the
 Runner native tests and checks its license inventory against the pinned inputs.
 Independent applications can use the extracted versioned IR packages or the
-existing `runner_client` and `carrier` clients directly.
+existing `aixand_conductor` and `carrier` clients directly.
 
 Artifacts are deterministic for identical source bytes, executable flags and
 package versions. Output directories must be unused; no existing release or user

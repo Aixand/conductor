@@ -6,7 +6,7 @@ Runner Client is a synchronous, single-file Python adapter for Runner's local IP
 flowchart LR
   accTitle: Runner Client responsibility boundary
   accDescr: A Python caller uses the single-file client and shared local runtime to reach Runner. Runner retains jobs and invokes its configured execution engine.
-  Caller[Python application] --> Client[runner_client.Client]
+  Caller[Python application] --> Client[aixand_conductor.Client]
   Client --> Local[Shared local runtime IPC]
   Local --> Runner[Runner service]
   Runner --> Store[Durable job and event store]
@@ -33,4 +33,4 @@ flowchart LR
 | `follow()` returns | Last drained page reported a state other than queued/running |
 | `result()` reports completed | Execution completed; application outputs still need acceptance checks |
 
-[Implementation](../runner_client.py) · [package metadata](../pyproject.toml) · [existing client guide](../README.md) · [Runner outcome reference](../../README.md#outcomes-and-restart-behavior).
+[Implementation](../aixand_conductor.py) · [package metadata](../pyproject.toml) · [existing client guide](../README.md) · [Runner outcome reference](../../README.md#outcomes-and-restart-behavior).
